@@ -15,7 +15,10 @@ Follow every rule below on every screen.
 - No pill-shaped buttons.
 - No subtitle or description text under a title.
 - No double borders.
-- No generic AI-template design: purple or blue gradients, glassmorphism, glowing blobs, centered hero with a small tag above the title, rows of identical icon cards, emoji as icons, the same large radius on everything.
+- Use liquid glass only on floating elements (navigation bars, toolbars, dialogs, menus, popovers), with the CSS below. Content panels stay opaque.
+- Glass edges are one 1px line, with no inner highlight.
+- Text on glass keeps a contrast of at least 4.5:1.
+- No generic AI-template design: purple or blue gradients, centered hero with a small tag above the title, rows of identical icon cards, emoji as icons, the same large radius on everything.
 
 ```css
 @font-face {
@@ -27,5 +30,21 @@ Follow every rule below on every screen.
   font-family: 'GyeonggiBatang';
   src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GyeonggiBatang.woff') format('woff');
   font-display: swap;
+}
+```
+
+```css
+.glass {
+  background: rgb(22 26 36 / .72); /* light theme: rgb(255 255 255 / .72) */
+  border: 1px solid rgb(255 255 255 / .14); /* light theme: rgb(255 255 255 / .75) */
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: 0 8px 30px rgb(0 0 0 / .25);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: rgb(22 26 36); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgb(22 26 36); }
 }
 ```

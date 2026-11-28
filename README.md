@@ -31,6 +31,7 @@ Running the command again updates the skill. Node 16.7 or later is required.
 - No pill-shaped buttons.
 - No subtitle or description text under a title.
 - No double borders.
+- Floating elements use liquid glass; content panels stay opaque.
 - No generic AI-template design.
 
 ## Upgrading from 2.x
