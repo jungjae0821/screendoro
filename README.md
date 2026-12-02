@@ -1,6 +1,6 @@
 # screendoro
 
-An agent skill that sets design rules for building web screens. It follows the open `SKILL.md` format.
+An agent skill that sets design rules for building screens on the web and in Flutter. It follows the open `SKILL.md` format.
 
 ## Install
 
@@ -26,13 +26,15 @@ Running the command again updates the skill. Node 16.7 or later is required.
 
 ## Rules
 
-- Text uses the Gyeonggi Cheonnyeon font (경기천년체), loaded from the web.
-- Buttons have rounded corners.
+- Start each screen with one line about what the product is.
+- Fixed values for color (primary, accent, neutrals; light and dark), spacing (4px base), type scale, and radius (4 / 8 / 12px).
+- Headings use the Gyeonggi Cheonnyeon title font (경기천년제목); body text uses the system sans font.
 - No pill-shaped buttons.
 - No subtitle or description text under a title.
 - No double borders.
-- Floating elements use liquid glass; content panels stay opaque.
+- No glass or blur effects.
 - No generic AI-template design.
+- Check the result through the DOM or widget tree before finishing.
 
 ## Upgrading from 2.x
 
