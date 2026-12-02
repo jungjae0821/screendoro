@@ -27,7 +27,9 @@ Running the command again updates the skill. Node 16.7 or later is required.
 ## Rules
 
 - Start each screen with one line about what the product is.
-- Fixed values for color (primary, accent, neutrals; light and dark), spacing (4px base), type scale, and radius (4 / 8 / 12px).
+- Fixed values for color (primary, accent, neutrals; light and dark, all text pairs 4.5:1 or higher), spacing (4px base), type scale, and radius (4 / 8 / 12px).
+- Fixed hover, focus, disabled, and selected states, and one outline icon set.
+- Table rules when a screen has a table: sticky header, row lines only, right-aligned tabular numbers.
 - The Gyeonggi Cheonnyeon title font (경기천년제목) is only for headings 20px and larger; everything else uses the system sans font.
 - No pill-shaped buttons.
 - No subtitle or description text under a title.
