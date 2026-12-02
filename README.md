@@ -28,11 +28,12 @@ Running the command again updates the skill. Node 16.7 or later is required.
 
 - Start each screen with one line about what the product is.
 - Fixed values for color (primary, accent, neutrals; light and dark), spacing (4px base), type scale, and radius (4 / 8 / 12px).
-- Headings use the Gyeonggi Cheonnyeon title font (경기천년제목); body text uses the system sans font.
+- The Gyeonggi Cheonnyeon title font (경기천년제목) is only for headings 20px and larger; everything else uses the system sans font.
 - No pill-shaped buttons.
 - No subtitle or description text under a title.
 - No double borders.
-- No glass or blur effects.
+- No colored side stripe to mark selection or emphasis.
+- No glass or blur effects, except one floating control layer over an image or scrolling content.
 - No generic AI-template design.
 - Check the result through the DOM or widget tree before finishing.
 

@@ -35,16 +35,18 @@ Let that line decide what gets the most space and contrast. Data screens put the
 
 **Radius** — `4px` small (tags, checkboxes), `8px` buttons, inputs, cards, `12px` dialogs. Nothing larger. No pill shapes.
 
-**Elevation** — content sits flat on `--surface` with a 1px `--border`. Only floating layers (menus, dialogs, popovers) get a shadow: `0 4px 16px rgb(0 0 0 / .12)` (dark: `.4`). No blur or glass effects.
+**Elevation** — content sits flat on `--surface` with a 1px `--border`. Only floating layers (menus, dialogs, popovers) get a shadow: `0 4px 16px rgb(0 0 0 / .12)` (dark: `.4`). No blur or glass effects, except the one case in section 3.
 
 ## 3. Rules
 
-- Headings (h1–h3) use `GyeonggiTitleM`. Everything else uses the system sans stack. Never use the title font for body or small UI text.
+- `GyeonggiTitleM` is only for headings 20px and larger (h1 and h2 by default). Smaller headings, labels, and section names use the system sans stack at weight 600. Everything else uses the system sans stack.
 - `GyeonggiTitleM` has one weight. Do not set it bold; keep `font-weight: normal` and `font-synthesis: none`.
 - No subtitle or description text under a title.
 - No double borders (e.g. a bordered card inside a bordered panel).
+- No colored side stripe: no thick border or inset shadow on one edge (`border-left`, `box-shadow: inset 2px 0 …`) to mark a selected item, a callout, or a card. Mark selection with background and text color only.
 - No generic AI-template design: centered hero with a small tag above the title, rows of identical icon cards, emoji as icons, the same radius on everything.
 - Text contrast at least 4.5:1 in both themes.
+- Glass exception: at most one glass layer per screen, and only for a control layer that floats over an image or scrolling content (e.g. playback controls over full-screen album art). Never on buttons, cards, or panels that sit on a flat background, where the blur shows nothing and only lowers contrast. Text and icons on glass use `--text`, never `--text-muted`. Use the `.glass` CSS in section 4.
 
 ## 4. Web
 
@@ -75,10 +77,34 @@ Let that line decide what gets the most space and contrast. Data screens put the
 }
 
 body { font-family: var(--font-body); font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--text); }
-h1, h2, h3 { font-family: var(--font-title); font-weight: normal; font-synthesis: none; line-height: 1.25; }
+h1, h2 { font-family: var(--font-title); font-weight: normal; font-synthesis: none; line-height: 1.25; }
+h3 { font-family: var(--font-body); font-size: 16px; font-weight: 600; line-height: 1.25; }
 ```
 
 Use the tokens everywhere; no raw hex values outside `:root`.
+
+Glass, only for the exception in section 3:
+
+```css
+:root { --glass-bg: rgb(255 255 255 / .8); --glass-border: rgb(0 0 0 / .08); }
+@media (prefers-color-scheme: dark) {
+  :root { --glass-bg: rgb(30 33 37 / .8); --glass-border: rgb(255 255 255 / .12); }
+}
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-float);
+  backdrop-filter: saturate(150%) blur(20px);
+  -webkit-backdrop-filter: saturate(150%) blur(20px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--surface); }
+}
+```
 
 ## 5. Flutter
 
@@ -141,10 +167,10 @@ ThemeData buildTheme(Brightness b) {
 }
 ```
 
-Body text uses the platform default font (no `fontFamily`). Do not use `BackdropFilter`. Use `Space.*` for every padding and gap.
+Body text uses the platform default font (no `fontFamily`). Use `BackdropFilter` only for the glass exception in section 3, wrapped in `ClipRRect` (radius 12), over a surface color at 0.8 opacity. Use `Space.*` for every padding and gap.
 
 ## 6. Check before finishing
 
 Open the result and go through section 2 and 3 one by one.
-- Web: open the page in the browser and read the DOM / accessibility tree (e.g. `read_page`) instead of taking screenshots. Check that headings use the title font, colors come from tokens, and radii and spacing are on the scale.
+- Web: open the page in the browser and read the DOM / accessibility tree (e.g. `read_page`) instead of taking screenshots. Check that only headings of 20px and larger use the title font, no element has a one-sided colored border or inset shadow, colors come from tokens, and radii and spacing are on the scale.
 - Flutter: run `flutter analyze`, then run the app and check the widget tree (`debugDumpApp()` or the inspector) instead of screenshots.
