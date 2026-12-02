@@ -1,0 +1,61 @@
+# screendoro: Flutter
+
+Put the 경기천년제목 Medium TTF (official Gyeonggi-do site; woff won't work) at `assets/fonts/GyeonggiTitleM.ttf`.
+
+```yaml
+flutter:
+  fonts:
+    - family: GyeonggiTitleM
+      fonts: [{ asset: assets/fonts/GyeonggiTitleM.ttf }]
+```
+
+`lib/theme.dart`:
+```dart
+import 'package:flutter/material.dart';
+
+class Space { static const xs = 4.0, sm = 8.0, md = 12.0, lg = 16.0, xl = 24.0, xxl = 32.0, xxxl = 48.0; }
+class Radii { static const sm = 4.0, md = 8.0, lg = 12.0; }
+const tabularNums = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
+
+ThemeData buildTheme(Brightness b) {
+  final d = b == Brightness.dark;
+  Color c(int light, int dark) => Color(d ? dark : light);
+  final s = ColorScheme(
+    brightness: b,
+    primary: c(0xFF1F6F50, 0xFF4FB58A), onPrimary: c(0xFFFFFFFF, 0xFF15171A),
+    secondary: c(0xFFB04E1C, 0xFFF08A50), onSecondary: c(0xFFFFFFFF, 0xFF15171A),
+    surface: c(0xFFFFFFFF, 0xFF1E2125), onSurface: c(0xFF1C1D1F, 0xFFECEBE8),
+    onSurfaceVariant: c(0xFF6B6A66, 0xFF9C9A95), outline: c(0xFFE2E0DA, 0xFF2E3238),
+    error: const Color(0xFFC0392B), onError: Colors.white,
+  );
+  const title = TextStyle(fontFamily: 'GyeonggiTitleM', fontWeight: FontWeight.normal, height: 1.25);
+  final r8 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
+  return ThemeData(
+    colorScheme: s,
+    scaffoldBackgroundColor: c(0xFFF7F6F3, 0xFF15171A),
+    hoverColor: c(0xFFEFEDE8, 0xFF262A2F),
+    textTheme: TextTheme(
+      headlineMedium: title.copyWith(fontSize: 32),
+      headlineSmall: title.copyWith(fontSize: 24),
+      titleLarge: title.copyWith(fontSize: 20),
+      titleMedium: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.25),
+      bodyLarge: const TextStyle(fontSize: 16, height: 1.5),
+      bodyMedium: const TextStyle(fontSize: 14, height: 1.5),
+      labelSmall: const TextStyle(fontSize: 12),
+    ),
+    iconTheme: const IconThemeData(size: 20),
+    cardTheme: CardThemeData(elevation: 0, shape: r8.copyWith(side: BorderSide(color: s.outline))),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: r8)),
+    dividerTheme: DividerThemeData(color: s.outline, thickness: 1, space: 1),
+  );
+}
+```
+
+- Body uses the platform font.
+- Widgets use only `Space`, `Radii`, `colorScheme` values. Numbers in tables merge `tabularNums`.
+- Icons: `Icons.*_outlined`.
+- Glass: `ClipRRect`(12) + `BackdropFilter` over surface at .8.
+
+## Check
+Run `flutter analyze`, then fix every hit of:
+`rg "Color\(0x|Colors\.|EdgeInsets\.\w+\(\d|circular\(\d" lib --glob "!**/theme.dart"`
