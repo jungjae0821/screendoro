@@ -1,6 +1,6 @@
 # screendoro
 
-An agent skill that sets design rules for building screens on the web and in Flutter. It follows the open `SKILL.md` format.
+An agent skill that sets design rules for building screens on the web and in Flutter. It follows the open `SKILL.md` format. Shared rules live in `SKILL.md`; platform code lives in `web.md` and `flutter.md`.
 
 ## Install
 
