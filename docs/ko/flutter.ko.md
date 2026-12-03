@@ -79,6 +79,7 @@ ThemeData buildTheme(Brightness b) {
 - 정렬(SKILL.md 4절): `Row(crossAxisAlignment: CrossAxisAlignment.center)`. 동작이 붙은 제목 줄은 `CrossAxisAlignment.baseline`과 `textBaseline: TextBaseline.alphabetic`. 짧은 글자: `Expanded`/`Flexible` 안에서 `Text(maxLines: 1, overflow: TextOverflow.ellipsis)`, 전체 글자는 `Tooltip`에. 목록과 카드 제목은 `maxLines: 2`. 한 줄에 놓인 카드: `IntrinsicHeight`나 고정 높이로 높이를 맞춘다.
 - 모션: `Duration(milliseconds: 150)`, `Curves.easeOut`. `MediaQuery.disableAnimationsOf(context)`일 때는 모션 없음.
 - 레이아웃: 페이지를 `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`로 감싼다.
+- 모바일(SKILL.md 5절): `AppBar(centerTitle: true)`. 메뉴 항목이 5개 이상이면 `leading`의 메뉴 `IconButton`으로 `Drawer`를 연다. 4개 이하면 `Scaffold(extendBody: true)`와 `NavigationBar`를 쓰고, 배경은 아래 `glass`로 해서 콘텐츠가 비쳐 보이게 하며, 목록 아래 여백은 `MediaQuery.paddingOf(context).bottom + 80`. 필터 칩은 가로 `SingleChildScrollView`에 넣는다.
 - 유리(글래스, `lib/theme.dart`에 둔다): 불투명도 .8 surface 위에 블러, 고대비 설정에서는 블러 없는 일반 surface.
 
 ```dart
