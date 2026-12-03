@@ -12,7 +12,7 @@ Read for any screen that can be narrower than 640px. These rules apply below 640
 - Other button groups and filter chips stay on one line and scroll sideways; each button keeps its text on one line.
 - Image beside text: if the text column would be narrower than 20 characters, put the image above the text.
 - Side-by-side blocks (two columns, previous/next) stack into one column. Label and value pairs use a narrower label column.
-- No sideways page scroll. Check at 375px wide.
+- No sideways page scroll.
 
 ## Web
 Add this after the CSS in `web.md` (it uses the same tokens, `.glass` and `.icon-btn`):
@@ -41,14 +41,13 @@ body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 - Menu: `.topbar` with `.icon-btn` (Lucide `menu` / `x`, `aria-expanded`, `aria-controls`) opening `.menu-panel`; or `.tabbar` for 4 items or fewer. Show these only under 640px; desktop keeps its own menu.
 - Button groups: `display: flex; overflow-x: auto; max-width: 100%`, children `flex: none; white-space: nowrap`.
 
-Check at 375px wide: `document.documentElement.scrollWidth === innerWidth` must be true, the wrap check in `web.md` returns nothing, every menu item is reachable, and nothing is hidden under a bottom bar.
-
 ## Flutter
 - `AppBar(centerTitle: true)`.
 - 5 or more menu items: `leading` menu `IconButton` opening a `Drawer`.
-- 4 or fewer: `NavigationBar` with `Scaffold(extendBody: true)` and `backgroundColor: colorScheme.surface.withValues(alpha: .92)` (no blur) so content shows through, and list bottom padding `MediaQuery.paddingOf(context).bottom + 80`.
+- 4 or fewer: `NavigationBar` with `Scaffold(extendBody: true)` and `backgroundColor: colorScheme.surface.withValues(alpha: .92)`, and list bottom padding `MediaQuery.paddingOf(context).bottom + 80`.
 - Touch size: buttons, icon buttons and fields are 44 high (`minimumSize: Size(0, 44)`, `IconButton` `fixedSize: Size(44, 44)`, field `contentPadding` vertical 12); do not set `tapTargetSize: shrinkWrap`, so phones keep the default 48 tap area.
 - Form and dialog actions: a `Column` of full-width buttons (`minimumSize: Size.fromHeight(44)`), primary first.
 - Filter chips in a horizontal `SingleChildScrollView`.
 
-Check at 375 logical px wide (a phone emulator or `MediaQuery` override): no overflow warnings, every menu item is reachable, and nothing is hidden under the bottom bar.
+## Check
+At 375px wide (Flutter: a phone emulator or `MediaQuery` override), every menu item is reachable and nothing is hidden under the bottom bar. Web: `document.documentElement.scrollWidth === innerWidth` is true and the wrap check in `web.md` returns nothing. Flutter: no overflow warnings.

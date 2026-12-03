@@ -20,7 +20,7 @@
 - 그 밖의 버튼 묶음과 필터 칩은 한 줄로 두고 옆으로 스크롤한다. 버튼마다 글자는 한 줄.
 - 이미지 옆 글자: 글자 칸이 20자보다 좁아지면 이미지를 글자 위로 올린다.
 - 나란히 놓인 블록(두 칸, 이전/다음)은 한 칸으로 쌓는다. 레이블과 값 쌍은 레이블 칸을 좁힌다.
-- 페이지가 옆으로 스크롤되지 않는다. 375px 너비에서 확인한다.
+- 페이지가 옆으로 스크롤되지 않는다.
 
 ## 웹
 `web.md`의 CSS 뒤에 아래를 붙인다(같은 토큰과 `.icon-btn`을 쓴다):
@@ -49,14 +49,13 @@ body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 - 메뉴: `.topbar` 안의 `.icon-btn`(Lucide `menu` / `x`, `aria-expanded`, `aria-controls`)으로 `.menu-panel`을 연다. 항목이 4개 이하면 `.tabbar`. 이것들은 640px 미만에서만 보이고, 데스크톱은 원래 메뉴를 쓴다.
 - 버튼 묶음: `display: flex; overflow-x: auto; max-width: 100%`, 자식은 `flex: none; white-space: nowrap`.
 
-375px 너비에서 확인: `document.documentElement.scrollWidth === innerWidth`가 참이어야 하고, `web.md`의 줄바꿈 검사 결과가 비어 있어야 하며, 모든 메뉴 항목에 닿을 수 있고, 아래쪽 막대에 가려지는 내용이 없어야 한다.
-
 ## Flutter
 - `AppBar(centerTitle: true)`.
 - 메뉴 항목이 5개 이상: `leading`의 메뉴 `IconButton`으로 `Drawer`를 연다.
-- 4개 이하: `Scaffold(extendBody: true)`와 `NavigationBar`를 쓰고, `backgroundColor: colorScheme.surface.withValues(alpha: .92)`(블러 없음)로 콘텐츠가 비쳐 보이게 하며, 목록 아래 여백은 `MediaQuery.paddingOf(context).bottom + 80`.
+- 4개 이하: `Scaffold(extendBody: true)`와 `NavigationBar`를 쓰고, `backgroundColor: colorScheme.surface.withValues(alpha: .92)`를 쓰며, 목록 아래 여백은 `MediaQuery.paddingOf(context).bottom + 80`.
 - 터치 크기: 버튼, 아이콘 버튼, 입력란은 높이 44(`minimumSize: Size(0, 44)`, `IconButton` `fixedSize: Size(44, 44)`, 입력란 `contentPadding` 세로 12). `tapTargetSize: shrinkWrap`을 지정하지 않아 휴대폰에서 기본 48 터치 영역을 유지한다.
 - 폼과 대화상자의 동작 버튼: 너비를 채운 버튼(`minimumSize: Size.fromHeight(44)`)을 `Column`에 쌓고, 주 버튼이 먼저.
 - 필터 칩은 가로 `SingleChildScrollView`에 넣는다.
 
-375 논리 픽셀 너비에서 확인(휴대폰 에뮬레이터나 `MediaQuery` 재정의): 넘침(overflow) 경고가 없고, 모든 메뉴 항목에 닿을 수 있으며, 아래쪽 막대에 가려지는 내용이 없어야 한다.
+## 검사
+375px 너비에서(Flutter는 휴대폰 에뮬레이터나 `MediaQuery` 재정의) 모든 메뉴 항목에 닿을 수 있고 아래쪽 막대에 가려지는 내용이 없어야 한다. 웹: `document.documentElement.scrollWidth === innerWidth`가 참이고 `web.md`의 줄바꿈 검사 결과가 비어 있어야 한다. Flutter: 넘침(overflow) 경고가 없어야 한다.

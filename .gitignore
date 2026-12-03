@@ -1,1 +1,28 @@
+# eval 결과물
 evals/runs/
+evals/*.json
+
+# 의존성과 패키지
+node_modules/
+*.tgz
+
+# 로그
+*.log
+npm-debug.log*
+
+# 환경 변수와 비밀값
+.env
+.env.*
+
+# Claude Code 개인 설정
+.claude/settings.local.json
+
+# 편집기
+.vscode/
+.idea/
+*.swp
+
+# 운영체제
+.DS_Store
+Thumbs.db
+desktop.ini

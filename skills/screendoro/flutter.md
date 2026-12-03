@@ -98,14 +98,13 @@ ThemeData buildTheme(Brightness b) {
 - Icons: `Icons.*_outlined`.
 - Status: danger `colorScheme.error`, warning `colorScheme.tertiary`, success `colorScheme.primary`.
 - Lines `outlineVariant`; input borders `outline`.
-- Labels go in a `Text` above the field, not `labelText`. Errors via `errorText`. Focused fields only change border color (1px `primary`), no thicker ring.
+- Labels go in a `Text` above the field, not `labelText`. Errors via `errorText`.
 - Alignment (SKILL.md section 4): `Row(crossAxisAlignment: CrossAxisAlignment.center)`; heading plus action uses `CrossAxisAlignment.baseline` with `textBaseline: TextBaseline.alphabetic`. Short text: `Text(maxLines: 1, overflow: TextOverflow.ellipsis)` inside `Expanded`/`Flexible`, full text in a `Tooltip`; list and card titles `maxLines: 2`. Cards in a row: `IntrinsicHeight` or a fixed height so they match.
 - Motion: `Duration(milliseconds: 150)`, `Curves.easeOut`; none when `MediaQuery.disableAnimationsOf(context)`.
 - Layout: wrap pages in `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`.
 - Buttons (SKILL.md section 5): primary `FilledButton`, secondary `OutlinedButton`, ghost `TextButton`, icon-only `IconButton` with `tooltip`. Danger: `FilledButton(style: buttonStyle(s.error, s.onError, Color.lerp(s.error, s.onSurface, .12)!))`. Dense: `style: denseButton` (on danger, `denseButton.merge(buttonStyle(...))`). Icon-only dense: `IconButton(style: IconButton.styleFrom(fixedSize: const Size(32, 32), iconSize: 16))`. Rows: `Row(mainAxisAlignment: MainAxisAlignment.end, spacing: Space.sm)`, primary last. Loading: `onPressed: null` and `.icon` with `icon: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: <button text color>))`.
-- Mobile app bar, menus and checks: `mobile.md`.
 - Dialogs and toasts (SKILL.md section 7): `showDialog` (it traps focus and returns it); put `autofocus: true` on the first field or the cancel button. Toasts: `ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: ..., action: SnackBarAction(label: 'Undo', ...), duration: const Duration(seconds: 5), behavior: SnackBarBehavior.floating))`.
-- Glass (in `lib/theme.dart`): only for one small control over a photo, video or map. Blur over surface at .8, plain surface under high contrast.
+- Glass (in `lib/theme.dart`): blur over surface at .8, plain surface under high contrast.
 
 ```dart
 import 'dart:ui' show ImageFilter;
