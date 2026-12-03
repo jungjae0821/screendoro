@@ -67,8 +67,8 @@ Success uses `--primary`.
 
 ## 5. Mobile (narrower than 640px)
 - Top bar: 56px high, page or product title centered. Left: the menu button (if any). Right: one action or an empty slot of the same width, so the title stays centered.
-- Menu with 6 or more items: a 40px menu button (icon plus `aria-label`) at the left of the top bar opens a full-width panel under the bar; links one per row, 48px high. Close it on link click, Escape and the button.
-- Menu with 5 items or fewer: a bottom bar floating over the content instead, icon above a 12px label, current item in `--primary`. It is translucent (glass, section 3) so content stays visible behind it, sits above the safe area, and the page gets bottom padding equal to its height so nothing ends up under it.
+- Menu with 5 or more items: a 40px menu button (icon plus `aria-label`) at the left of the top bar opens a full-width panel under the bar; links one per row, 48px high. Close it on link click, Escape and the button.
+- Menu with 4 items or fewer: a bottom bar floating over the content instead, icon above a 12px label, current item in `--primary`. It is translucent (glass, section 3) so content stays visible behind it, sits above the safe area, and the page gets bottom padding equal to its height so nothing ends up under it.
 - Never hide menu items off-screen behind a sideways scroll.
 - Button groups and filter chips stay on one line and scroll sideways; each button keeps its text on one line.
 - Image beside text: if the text column would be narrower than 20 characters, put the image above the text.

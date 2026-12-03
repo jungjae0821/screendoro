@@ -69,7 +69,7 @@ body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 - Rows: `display: flex; align-items: center`. Heading with an action: `align-items: baseline`.
 - Short text (section 4): `.truncate` plus `title="full text"`; list and card titles: `.clamp-2`. Flex and grid children holding them need `min-width: 0`.
 - Grids of cards: `grid-template-columns: repeat(auto-fill, minmax(<fixed>, 1fr))`, `align-items: stretch`.
-- Mobile menu: `.topbar` with `.icon-btn` (Lucide `menu` / `x`, `aria-expanded`, `aria-controls`) opening `.menu-panel`; or `.tabbar.glass` for 5 items or fewer. Show these only under 640px; desktop keeps its own menu.
+- Mobile menu: `.topbar` with `.icon-btn` (Lucide `menu` / `x`, `aria-expanded`, `aria-controls`) opening `.menu-panel`; or `.tabbar.glass` for 4 items or fewer. Show these only under 640px; desktop keeps its own menu.
 - Button groups on mobile: `display: flex; overflow-x: auto; max-width: 100%`, children `flex: none; white-space: nowrap`.
 
 ## Check
