@@ -2,9 +2,9 @@
 
 [English](README.md) | 한국어
 
-웹과 Flutter에서 화면을 만들 때 지킬 디자인 규칙을 정해 주는 에이전트 스킬입니다. 공개된 `SKILL.md` 형식을 따릅니다. 공통 규칙은 `SKILL.md`에, 플랫폼별 코드는 `web.md`와 `flutter.md`에 있습니다.
+웹과 Flutter에서 화면을 만들 때 지킬 디자인 규칙을 정해 주는 에이전트 스킬입니다. 공개된 `SKILL.md` 형식을 따릅니다. 공통 규칙은 `SKILL.md`에, 플랫폼별 코드는 `web.md`와 `flutter.md`에, 모바일 규칙은 `mobile.md`에, 표와 폼 규칙은 `tables-forms.md`에 있습니다.
 
-> 이 문서는 [README.md](README.md)의 한국어 번역본입니다. 내용이 다르면 영어 원문이 기준입니다. 스킬 파일 번역본: [SKILL.ko.md](docs/ko/SKILL.ko.md) · [web.ko.md](docs/ko/web.ko.md) · [flutter.ko.md](docs/ko/flutter.ko.md) (사람이 읽기 위한 것으로, 스킬과 함께 설치되지 않고 스킬은 영어 원문만 읽습니다)
+> 이 문서는 [README.md](README.md)의 한국어 번역본입니다. 내용이 다르면 영어 원문이 기준입니다. 스킬 파일 번역본: [SKILL.ko.md](docs/ko/SKILL.ko.md) · [web.ko.md](docs/ko/web.ko.md) · [flutter.ko.md](docs/ko/flutter.ko.md) · [mobile.ko.md](docs/ko/mobile.ko.md) · [tables-forms.ko.md](docs/ko/tables-forms.ko.md) (사람이 읽기 위한 것으로, 스킬과 함께 설치되지 않고 스킬은 영어 원문만 읽습니다)
 
 ## 설치
 
@@ -27,6 +27,20 @@ npx github:jungjae0821/screendoro --dir <path>
 ```
 
 같은 명령을 다시 실행하면 스킬이 업데이트됩니다. Node 16.7 이상이 필요합니다.
+
+## 파일 구성
+
+에이전트는 `SKILL.md`를 먼저 읽고, 나머지는 화면에 필요한 파일만 읽습니다.
+
+| 파일 | 내용 | 읽는 때 |
+|---|---|---|
+| `SKILL.md` | 값(색, 간격, 글자, 모서리 반경, 모션, 레이아웃), 공통 규칙, 정렬, 빈 화면·로딩, 마무리 확인 | 항상 |
+| `web.md` | CSS 토큰과 기본 스타일, 유리(글래스), 웹 검사 | 웹 화면 |
+| `flutter.md` | `ThemeData`, 글꼴 설정, 유리 위젯, Flutter 검사 | Flutter 앱 |
+| `mobile.md` | 탑바, 메뉴 버튼이나 아래쪽 막대, 가로 스크롤, 이것들의 웹 CSS와 Flutter 설정, 375px 확인 | 640px보다 좁아질 수 있는 화면 |
+| `tables-forms.md` | 표와 폼 규칙 | 표나 폼이 있는 화면 |
+
+각 파일의 한국어 번역본은 `docs/ko/`에 있습니다. 사람이 읽기 위한 것이라 설치되지 않습니다.
 
 ## 규칙
 

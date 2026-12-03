@@ -2,7 +2,7 @@
 
 English | [한국어](README.ko.md)
 
-An agent skill that sets design rules for building screens on the web and in Flutter. It follows the open `SKILL.md` format. Shared rules live in `SKILL.md`; platform code lives in `web.md` and `flutter.md`.
+An agent skill that sets design rules for building screens on the web and in Flutter. It follows the open `SKILL.md` format. Shared rules live in `SKILL.md`; platform code lives in `web.md` and `flutter.md`, mobile rules in `mobile.md`, and table and form rules in `tables-forms.md`.
 
 ## Install
 
@@ -25,6 +25,20 @@ npx github:jungjae0821/screendoro --dir <path>
 ```
 
 Running the command again updates the skill. Node 16.7 or later is required.
+
+## Files
+
+The agent reads `SKILL.md` first, then only the other files the screen needs.
+
+| File | Contents | When it is read |
+|---|---|---|
+| `SKILL.md` | Values (color, spacing, type, radius, motion, layout), shared rules, alignment, empty and loading states, final check | Always |
+| `web.md` | CSS tokens and base styles, glass, web checks | Web screens |
+| `flutter.md` | `ThemeData`, font setup, glass widget, Flutter checks | Flutter apps |
+| `mobile.md` | Top bar, menu button or bottom bar, sideways scrolling, web CSS and Flutter setup for these, 375px check | Screens that can be narrower than 640px |
+| `tables-forms.md` | Table and form rules | Screens with a table or a form |
+
+Korean translations of each file are in `docs/ko/`. They are for people and are not installed.
 
 ## Rules
 

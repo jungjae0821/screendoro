@@ -9,7 +9,10 @@ description: >-
 
 # screendoro
 
-Web: also read `web.md`. Flutter: also read `flutter.md`.
+This file holds the shared rules. Also read:
+- Web: `web.md`. Flutter: `flutter.md`.
+- Any screen that can be narrower than 640px (most web pages, every phone app): `mobile.md`.
+- A screen with a table or a form: `tables-forms.md`.
 
 ## 1. Product first
 Write one line on what the product and screen are for. Give the most space and contrast to that. No hero.
@@ -54,7 +57,7 @@ Success uses `--primary`.
 - No gradients, centered hero with tag, identical icon-card rows, emoji icons.
 - Contrast ≥4.5:1; input borders ≥3:1. Accent as text only ≥20px.
 - Status: never by color alone; add an icon or words. Accent never marks status.
-- Glass: max one per screen, only for controls floating over images or scrolling content. Text on glass uses `--text`. A bottom menu bar (section 5) counts as that one; other floating controls on the screen then use `--surface`.
+- Glass: max one per screen, only for controls floating over images or scrolling content. Text on glass uses `--text`. A mobile bottom menu bar (`mobile.md`) counts as that one; other floating controls on the screen then use `--surface`.
 
 ## 4. Alignment and text flow
 - One grid per page. Page title, toolbars, tables, cards and footer share the same left and right edges. Nothing sticks out or is indented without a reason.
@@ -65,34 +68,9 @@ Success uses `--primary`.
 - Label and value pairs: one fixed-width label column, values start on the same left line.
 - Desktop: check at 1280px wide.
 
-## 5. Mobile (narrower than 640px)
-- Top bar: 56px high, page or product title centered. Left: the menu button (if any). Right: one action or an empty slot of the same width, so the title stays centered.
-- Menu with 5 or more items: a 40px menu button (icon plus `aria-label`) at the left of the top bar opens a full-width panel under the bar; links one per row, 48px high. Close it on link click, Escape and the button.
-- Menu with 4 items or fewer: a bottom bar floating over the content instead, icon above a 12px label, current item in `--primary`. It is translucent (glass, section 3) so content stays visible behind it, sits above the safe area, and the page gets bottom padding equal to its height so nothing ends up under it.
-- Never hide menu items off-screen behind a sideways scroll.
-- Button groups and filter chips stay on one line and scroll sideways; each button keeps its text on one line.
-- Image beside text: if the text column would be narrower than 20 characters, put the image above the text.
-- Side-by-side blocks (two columns, previous/next) stack into one column. Label and value pairs use a narrower label column.
-- No sideways page scroll. Check at 375px wide.
-
-## 6. Tables (if any)
-- Header 12–14px, 600, `--text-muted`, sticky.
-- Rows 40px (dense 32), 1px `--border` between rows only. No zebra, no vertical lines.
-- Numbers right-aligned, tabular figures. Text left-aligned.
-- No extra bordered wrapper.
-- Narrow screens: scroll horizontally. Do not turn rows into cards.
-
-## 7. Forms (if any)
-- Input: height 40 (dense 32), padding 0 12, 1px `--border-strong`, radius 8, bg `--surface`. Focused: border `--primary`, no outline or ring.
-- Label above, 14px 600 `--text`. Never use the placeholder as the label.
-- Help or error text below, 14px. Error: `--danger` text and border, plus an icon.
-- Validate on blur or submit, not on every keystroke.
-- Mark optional fields "(optional)"; do not star required ones.
-- One primary button per form, at the end.
-
-## 8. Empty and loading
+## 5. Empty and loading
 - Empty: one sentence and one action. No illustrations or emoji.
 - Loading: skeleton in the content's shape; spinner only inside a button.
 
-## 9. Check before finishing
-Re-check sections 2–8 with the check in `web.md` or `flutter.md`.
+## 6. Check before finishing
+Re-check this file and every other file you read with the check in `web.md` or `flutter.md`, plus the one in `mobile.md` if you read it.
