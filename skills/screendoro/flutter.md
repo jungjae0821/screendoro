@@ -17,6 +17,32 @@ class Space { static const xs = 4.0, sm = 8.0, md = 12.0, lg = 16.0, xl = 24.0, 
 class Radii { static const sm = 4.0, md = 8.0, lg = 12.0; }
 const tabularNums = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
 
+ButtonStyle buttonStyle(Color bg, Color fg, Color hoverBg, {Color? border}) {
+  Color off(Color x) => x.withValues(alpha: x.a * .4);
+  return ButtonStyle(
+    minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Space.lg)),
+    shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md))),
+    textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+    iconSize: const WidgetStatePropertyAll(20),
+    elevation: const WidgetStatePropertyAll(0),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    backgroundColor: WidgetStateProperty.resolveWith((st) =>
+        st.contains(WidgetState.disabled) ? off(bg) : st.contains(WidgetState.hovered) ? hoverBg : bg),
+    foregroundColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.disabled) ? off(fg) : fg),
+    side: WidgetStateProperty.resolveWith((st) => border == null
+        ? BorderSide.none
+        : BorderSide(color: st.contains(WidgetState.disabled) ? off(border) : border)),
+  );
+}
+
+const denseButton = ButtonStyle(
+  minimumSize: WidgetStatePropertyAll(Size(0, 32)),
+  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Space.md)),
+  iconSize: WidgetStatePropertyAll(16),
+);
+
 ThemeData buildTheme(Brightness b) {
   final d = b == Brightness.dark;
   Color c(int light, int dark) => Color(d ? dark : light);
@@ -32,10 +58,11 @@ ThemeData buildTheme(Brightness b) {
   );
   const title = TextStyle(fontFamily: 'GyeonggiTitleM', fontWeight: FontWeight.normal, height: 1.25);
   final r8 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
+  final hover = c(0xFFEFEDE8, 0xFF262A2F);
   return ThemeData(
     colorScheme: s,
     scaffoldBackgroundColor: c(0xFFF7F6F3, 0xFF15171A),
-    hoverColor: c(0xFFEFEDE8, 0xFF262A2F),
+    hoverColor: hover,
     textTheme: TextTheme(
       headlineMedium: title.copyWith(fontSize: 32),
       headlineSmall: title.copyWith(fontSize: 24),
@@ -56,7 +83,12 @@ ThemeData buildTheme(Brightness b) {
       errorStyle: TextStyle(fontSize: 14, color: s.error),
       floatingLabelBehavior: FloatingLabelBehavior.never,
     ),
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: r8)),
+    filledButtonTheme: FilledButtonThemeData(style: buttonStyle(s.primary, s.onPrimary, c(0xFF1A5E44, 0xFF6BC49E))),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle(s.surface, s.onSurface, hover, border: s.outline)),
+    textButtonTheme: TextButtonThemeData(style: buttonStyle(Colors.transparent, s.onSurface, hover)),
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
+      fixedSize: const Size(40, 40), iconSize: 20, shape: r8, foregroundColor: s.onSurface,
+      hoverColor: hover, tapTargetSize: MaterialTapTargetSize.shrinkWrap)),
     dividerTheme: DividerThemeData(color: s.outlineVariant, thickness: 1, space: 1),
   );
 }
@@ -71,6 +103,7 @@ ThemeData buildTheme(Brightness b) {
 - Alignment (SKILL.md section 4): `Row(crossAxisAlignment: CrossAxisAlignment.center)`; heading plus action uses `CrossAxisAlignment.baseline` with `textBaseline: TextBaseline.alphabetic`. Short text: `Text(maxLines: 1, overflow: TextOverflow.ellipsis)` inside `Expanded`/`Flexible`, full text in a `Tooltip`; list and card titles `maxLines: 2`. Cards in a row: `IntrinsicHeight` or a fixed height so they match.
 - Motion: `Duration(milliseconds: 150)`, `Curves.easeOut`; none when `MediaQuery.disableAnimationsOf(context)`.
 - Layout: wrap pages in `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`.
+- Buttons (SKILL.md section 5): primary `FilledButton`, secondary `OutlinedButton`, ghost `TextButton`, icon-only `IconButton` with `tooltip`. Danger: `FilledButton(style: buttonStyle(s.error, s.onError, Color.lerp(s.error, s.onSurface, .12)!))`. Dense: `style: denseButton` (on danger, `denseButton.merge(buttonStyle(...))`). Icon-only dense: `IconButton(style: IconButton.styleFrom(fixedSize: const Size(32, 32), iconSize: 16))`. Rows: `Row(mainAxisAlignment: MainAxisAlignment.end, spacing: Space.sm)`, primary last. Loading: `onPressed: null` and `.icon` with `icon: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: <button text color>))`.
 - Mobile app bar, menus and checks: `mobile.md`.
 - Glass (in `lib/theme.dart`): blur over surface at .8, plain surface under high contrast.
 

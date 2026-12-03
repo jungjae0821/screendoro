@@ -41,7 +41,7 @@ h4 { font: 600 16px/1.25 var(--font-body); }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 :disabled, [aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
-input:not([type=checkbox], [type=radio]), select, textarea { height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+input:not([type=checkbox], [type=radio]), select, textarea { box-sizing: border-box; height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
 textarea { height: auto; padding: 8px 12px; }
 input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
 [aria-invalid="true"] { border-color: var(--danger); }
@@ -56,6 +56,25 @@ input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { o
 }
 @media (prefers-reduced-transparency: reduce) { .glass { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--surface); } }
+
+.btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 8px; font: 600 14px/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; }
+.btn svg, .icon-btn svg { width: 20px; height: 20px; flex: none; }
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+.btn-ghost { background: none; color: var(--text); }
+.btn-danger { background: var(--danger); color: var(--on-danger); }
+.icon-btn { box-sizing: border-box; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; }
+.btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--primary-hover); }
+.btn-secondary:hover:not(:disabled, [aria-disabled="true"]), .btn-ghost:hover:not(:disabled, [aria-disabled="true"]), .icon-btn:hover:not(:disabled, [aria-disabled="true"]) { background: var(--hover); }
+.btn-danger:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in srgb, var(--danger) 88%, var(--text)); }
+.btn-sm { height: 32px; padding: 0 12px; }
+.icon-btn.btn-sm { width: 32px; height: 32px; padding: 0; }
+.btn-sm svg { width: 16px; height: 16px; }
+.spinner { width: 16px; height: 16px; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+:is(p, td, dd) > a:not([class]) { color: var(--primary); text-decoration: none; }
+:is(p, td, dd) > a:not([class]):hover { text-decoration: underline; }
 ```
 
 - `:root` 밖에서는 hex 색상 값을 직접 쓰지 않는다.
@@ -64,6 +83,7 @@ input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { o
 - 한 줄 배치: `display: flex; align-items: center`. 동작이 붙은 제목 줄: `align-items: baseline`.
 - 짧은 글자(4절): `.truncate`와 `title="전체 글자"`. 목록과 카드 제목: `.clamp-2`. 이것을 담은 flex·grid 자식에는 `min-width: 0`이 필요하다.
 - 카드 격자: `grid-template-columns: repeat(auto-fill, minmax(<고정값>, 1fr))`, `align-items: stretch`.
+- 버튼(`SKILL.md` 5절): `<button class="btn btn-primary">`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`. 촘촘하게 쓸 때는 `.btn-sm`을 더한다. 아이콘만 있는 버튼: `.icon-btn`에 `aria-label`과 `title`. 버튼 줄은 `.actions`에 넣는다. 로딩: `disabled aria-busy="true"`를 붙이고 아이콘 자리에 `<span class="spinner" aria-hidden="true"></span>`.
 - 모바일 탑바, 메뉴, 검사: `mobile.md`.
 
 ## 확인
@@ -79,5 +99,13 @@ input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { o
     return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1;
   })
   .map(e => e.textContent.trim())
+```
+아래 코드도 실행한다. 높이가 32나 40px이 아닌 버튼과, 주 버튼이 둘 이상인 폼·대화상자·도구 막대가 나오면 하나씩 고친다(`SKILL.md` 5절):
+```js
+[...document.querySelectorAll('button, .btn')]
+  .filter(b => b.offsetParent && ![32, 40].includes(Math.round(b.getBoundingClientRect().height)))
+  .map(b => b.textContent.trim() || b.getAttribute('aria-label'))
+  .concat([...document.querySelectorAll('form, dialog, [role=toolbar]')]
+    .filter(f => f.querySelectorAll('.btn-primary').length > 1).map(f => 'two primaries: ' + (f.id || f.tagName)))
 ```
 그다음 글자 입력란을 눌러 본다. 바뀌는 것은 테두리가 `--primary`가 되는 것 하나뿐이어야 한다.

@@ -32,8 +32,8 @@ The agent reads `SKILL.md` first, then only the other files the screen needs.
 
 | File | Contents | When it is read |
 |---|---|---|
-| `SKILL.md` | Values (color, spacing, type, radius, motion, layout), shared rules, alignment, empty and loading states, final check | Always |
-| `web.md` | CSS tokens and base styles, glass, web checks | Web screens |
+| `SKILL.md` | Values (color, spacing, type, radius, motion, layout), shared rules, alignment, buttons, empty and loading states, final check | Always |
+| `web.md` | CSS tokens and base styles, buttons, glass, web checks | Web screens |
 | `flutter.md` | `ThemeData`, font setup, glass widget, Flutter checks | Flutter apps |
 | `mobile.md` | Top bar, menu button or bottom bar, sideways scrolling, web CSS and Flutter setup for these, 375px check | Screens that can be narrower than 640px |
 | `tables-forms.md` | Table and form rules | Screens with a table or a form |
@@ -51,7 +51,7 @@ Korean translations of each file are in `docs/ko/`. They are for people and are 
 - Form rules when a screen has a form: label above the input, error text and border in the danger color with an icon, "(optional)" instead of required stars.
 - Empty screens get one sentence and one action; loading uses skeletons, spinners only inside buttons.
 - The Gyeonggi Cheonnyeon title font (경기천년제목) is only for headings 20px and larger; everything else uses the system sans font.
-- No pill-shaped buttons.
+- Four button kinds (primary, secondary, ghost, danger) with fixed sizes (40px, dense 32px), hover, disabled and loading states; one primary per form, dialog or toolbar, placed last. No pill-shaped, shadowed or all-caps buttons.
 - No subtitle or description text under a title, and no extra notes under tables, lists or sections.
 - Mobile rules: centered top bar title; a menu button at the top left for 5 or more items, or a translucent bottom bar for 4 or fewer that never hides content; button groups scroll sideways on one line; no sideways page scroll at 375px.
 - No double borders.

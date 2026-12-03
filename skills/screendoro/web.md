@@ -33,7 +33,7 @@ h4 { font: 600 16px/1.25 var(--font-body); }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 :disabled, [aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
-input:not([type=checkbox], [type=radio]), select, textarea { height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+input:not([type=checkbox], [type=radio]), select, textarea { box-sizing: border-box; height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
 textarea { height: auto; padding: 8px 12px; }
 input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
 [aria-invalid="true"] { border-color: var(--danger); }
@@ -48,6 +48,25 @@ input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { o
 }
 @media (prefers-reduced-transparency: reduce) { .glass { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--surface); } }
+
+.btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 8px; font: 600 14px/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; }
+.btn svg, .icon-btn svg { width: 20px; height: 20px; flex: none; }
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+.btn-ghost { background: none; color: var(--text); }
+.btn-danger { background: var(--danger); color: var(--on-danger); }
+.icon-btn { box-sizing: border-box; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; }
+.btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--primary-hover); }
+.btn-secondary:hover:not(:disabled, [aria-disabled="true"]), .btn-ghost:hover:not(:disabled, [aria-disabled="true"]), .icon-btn:hover:not(:disabled, [aria-disabled="true"]) { background: var(--hover); }
+.btn-danger:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in srgb, var(--danger) 88%, var(--text)); }
+.btn-sm { height: 32px; padding: 0 12px; }
+.icon-btn.btn-sm { width: 32px; height: 32px; padding: 0; }
+.btn-sm svg { width: 16px; height: 16px; }
+.spinner { width: 16px; height: 16px; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+:is(p, td, dd) > a:not([class]) { color: var(--primary); text-decoration: none; }
+:is(p, td, dd) > a:not([class]):hover { text-decoration: underline; }
 ```
 
 - No raw hex outside `:root`.
@@ -56,6 +75,7 @@ input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { o
 - Rows: `display: flex; align-items: center`. Heading with an action: `align-items: baseline`.
 - Short text (section 4): `.truncate` plus `title="full text"`; list and card titles: `.clamp-2`. Flex and grid children holding them need `min-width: 0`.
 - Grids of cards: `grid-template-columns: repeat(auto-fill, minmax(<fixed>, 1fr))`, `align-items: stretch`.
+- Buttons (`SKILL.md` section 5): `<button class="btn btn-primary">`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`; dense adds `.btn-sm`. Icon-only: `.icon-btn` with `aria-label` and `title`. Button rows go in `.actions`. Loading: `disabled aria-busy="true"` and `<span class="spinner" aria-hidden="true"></span>` in place of the icon.
 - Mobile top bar, menus and checks: `mobile.md`.
 
 ## Check
@@ -71,5 +91,13 @@ At 1280px wide, run this in the page. It lists short text that broke into severa
     return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1;
   })
   .map(e => e.textContent.trim())
+```
+Run this too. It lists buttons that are not 32 or 40px high and forms, dialogs or toolbars with more than one primary; fix each hit (`SKILL.md` section 5):
+```js
+[...document.querySelectorAll('button, .btn')]
+  .filter(b => b.offsetParent && ![32, 40].includes(Math.round(b.getBoundingClientRect().height)))
+  .map(b => b.textContent.trim() || b.getAttribute('aria-label'))
+  .concat([...document.querySelectorAll('form, dialog, [role=toolbar]')]
+    .filter(f => f.querySelectorAll('.btn-primary').length > 1).map(f => 'two primaries: ' + (f.id || f.tagName)))
 ```
 Then click a text input: the only change is its border turning `--primary`.
