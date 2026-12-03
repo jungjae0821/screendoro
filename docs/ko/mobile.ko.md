@@ -1,0 +1,52 @@
+<!--
+  mobile.md의 한국어 번역본입니다. 사람이 읽기 위한 참고용이며, 스킬이 동작할 때는 skills/screendoro/mobile.md(영어)만 읽습니다.
+  이 파일은 스킬 폴더 밖에 있어서 설치되지 않습니다.
+  내용이 다르면 mobile.md가 기준입니다.
+-->
+
+# screendoro: 모바일 (한국어 번역본)
+
+[English](../../skills/screendoro/mobile.md) | 한국어
+
+640px보다 좁아질 수 있는 화면이면 읽는다. 이 규칙은 640px 미만에서 적용되며, `SKILL.md`도 그대로 적용된다.
+
+## 규칙
+- 탑바: 높이 56px, 페이지나 제품 제목은 가운데 정렬. 왼쪽에는 메뉴 버튼(있을 때), 오른쪽에는 동작 하나나 같은 너비의 빈 칸을 두어 제목이 가운데에 오게 한다.
+- 메뉴 항목이 5개 이상: 탑바 왼쪽 끝의 40px 메뉴 버튼(아이콘과 `aria-label`)을 누르면 탑바 아래에 화면 너비의 패널이 열린다. 링크는 한 줄에 하나, 높이 48px. 링크를 누르거나 Escape, 버튼을 누르면 닫힌다.
+- 메뉴 항목이 4개 이하: 대신 콘텐츠 위에 떠 있는 아래쪽 메뉴 막대. 아이콘 아래 12px 레이블, 현재 항목은 `--primary`. 반투명(유리, `SKILL.md` 3절)이라 뒤의 콘텐츠가 보이고, 안전 영역 위에 놓이며, 페이지 아래에 막대 높이만큼 여백을 두어 가려지는 내용이 없게 한다.
+- 메뉴 항목을 옆으로 스크롤해야 보이는 화면 밖에 숨기지 않는다.
+- 버튼 묶음과 필터 칩은 한 줄로 두고 옆으로 스크롤한다. 버튼마다 글자는 한 줄.
+- 이미지 옆 글자: 글자 칸이 20자보다 좁아지면 이미지를 글자 위로 올린다.
+- 나란히 놓인 블록(두 칸, 이전/다음)은 한 칸으로 쌓는다. 레이블과 값 쌍은 레이블 칸을 좁힌다.
+- 페이지가 옆으로 스크롤되지 않는다. 375px 너비에서 확인한다.
+
+## 웹
+`web.md`의 CSS 뒤에 아래를 붙인다(같은 토큰과 `.glass`를 쓴다):
+
+```css
+.topbar { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; height: 56px; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.topbar-title { text-align: center; font-size: 20px; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; }
+.icon-btn:hover { background: var(--hover); }
+.menu-panel { position: fixed; top: 56px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-float); padding: 8px 0; z-index: 9; }
+.menu-panel a { display: flex; align-items: center; height: 48px; padding: 0 16px; color: var(--text); text-decoration: none; }
+.menu-panel a:hover { background: var(--hover); }
+.menu-panel a[aria-current="page"] { color: var(--primary); background: var(--hover); font-weight: 600; }
+.tabbar { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; height: 64px; z-index: 10; } /* "glass" 클래스를 함께 붙인다 */
+.tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex: 1; font-size: 12px; color: var(--text); text-decoration: none; }
+.tabbar a[aria-current="page"] { color: var(--primary); font-weight: 600; }
+body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+```
+
+- 메뉴: `.topbar` 안의 `.icon-btn`(Lucide `menu` / `x`, `aria-expanded`, `aria-controls`)으로 `.menu-panel`을 연다. 항목이 4개 이하면 `.tabbar.glass`. 이것들은 640px 미만에서만 보이고, 데스크톱은 원래 메뉴를 쓴다.
+- 버튼 묶음: `display: flex; overflow-x: auto; max-width: 100%`, 자식은 `flex: none; white-space: nowrap`.
+
+375px 너비에서 확인: `document.documentElement.scrollWidth === innerWidth`가 참이어야 하고, `web.md`의 줄바꿈 검사 결과가 비어 있어야 하며, 모든 메뉴 항목에 닿을 수 있고, 아래쪽 막대에 가려지는 내용이 없어야 한다.
+
+## Flutter
+- `AppBar(centerTitle: true)`.
+- 메뉴 항목이 5개 이상: `leading`의 메뉴 `IconButton`으로 `Drawer`를 연다.
+- 4개 이하: `Scaffold(extendBody: true)`와 `NavigationBar`를 쓰고, 배경은 `glass`(`flutter.md`에 있음)로 해서 콘텐츠가 비쳐 보이게 하며, 목록 아래 여백은 `MediaQuery.paddingOf(context).bottom + 80`.
+- 필터 칩은 가로 `SingleChildScrollView`에 넣는다.
+
+375 논리 픽셀 너비에서 확인(휴대폰 에뮬레이터나 `MediaQuery` 재정의): 넘침(overflow) 경고가 없고, 모든 메뉴 항목에 닿을 수 있으며, 아래쪽 막대에 가려지는 내용이 없어야 한다.

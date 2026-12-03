@@ -47,19 +47,6 @@ input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { o
 [aria-invalid="true"] { border-color: var(--danger); }
 .truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-/* 모바일 탑바와 메뉴 (SKILL.md 5절) */
-.topbar { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; height: 56px; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
-.topbar-title { text-align: center; font-size: 20px; }
-.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; }
-.icon-btn:hover { background: var(--hover); }
-.menu-panel { position: fixed; top: 56px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-float); padding: 8px 0; z-index: 9; }
-.menu-panel a { display: flex; align-items: center; height: 48px; padding: 0 16px; color: var(--text); text-decoration: none; }
-.menu-panel a:hover { background: var(--hover); }
-.menu-panel a[aria-current="page"] { color: var(--primary); background: var(--hover); font-weight: 600; }
-.tabbar { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; height: 64px; z-index: 10; } /* "glass" 클래스를 함께 붙인다 */
-.tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex: 1; font-size: 12px; color: var(--text); text-decoration: none; }
-.tabbar a[aria-current="page"] { color: var(--primary); font-weight: 600; }
-body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 
 .glass {
@@ -77,8 +64,7 @@ body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 - 한 줄 배치: `display: flex; align-items: center`. 동작이 붙은 제목 줄: `align-items: baseline`.
 - 짧은 글자(4절): `.truncate`와 `title="전체 글자"`. 목록과 카드 제목: `.clamp-2`. 이것을 담은 flex·grid 자식에는 `min-width: 0`이 필요하다.
 - 카드 격자: `grid-template-columns: repeat(auto-fill, minmax(<고정값>, 1fr))`, `align-items: stretch`.
-- 모바일 메뉴: `.topbar` 안의 `.icon-btn`(Lucide `menu` / `x`, `aria-expanded`, `aria-controls`)으로 `.menu-panel`을 연다. 항목이 4개 이하면 `.tabbar.glass`. 이것들은 640px 미만에서만 보이고, 데스크톱은 원래 메뉴를 쓴다.
-- 모바일의 버튼 묶음: `display: flex; overflow-x: auto; max-width: 100%`, 자식은 `flex: none; white-space: nowrap`.
+- 모바일 탑바, 메뉴, 검사: `mobile.md`.
 
 ## 확인
 스크린샷이 아니라 페이지를 열어 DOM/접근성 트리를 읽는다. 그다음 `:root` 밖에서 아래 검색에 걸리는 곳을 모두 고친다:
@@ -95,5 +81,3 @@ body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .map(e => e.textContent.trim())
 ```
 그다음 글자 입력란을 눌러 본다. 바뀌는 것은 테두리가 `--primary`가 되는 것 하나뿐이어야 한다.
-
-375px 너비에서: `document.documentElement.scrollWidth === innerWidth`가 참이어야 하고, 위 줄바꿈 검사 결과가 비어 있어야 하며, 모든 메뉴 항목에 닿을 수 있고, 아래쪽 막대에 가려지는 내용이 없어야 한다.
