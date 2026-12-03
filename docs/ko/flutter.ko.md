@@ -32,7 +32,7 @@ ThemeData buildTheme(Brightness b) {
     brightness: b,
     primary: c(0xFF1F6F50, 0xFF4FB58A), onPrimary: c(0xFFFFFFFF, 0xFF15171A),
     secondary: c(0xFFB04E1C, 0xFFF08A50), onSecondary: c(0xFFFFFFFF, 0xFF15171A),
-    surface: c(0xFFFFFFFF, 0xFF1E2125), onSurface: c(0xFF1C1D1F, 0xFFECEBE8),
+    surface: c(0xFFFFFFFF, 0xFF1E2125), onSurface: c(0xFF000000, 0xFFFFFFFF),
     tertiary: c(0xFF8A5A00, 0xFFE0B04A), onTertiary: c(0xFFFFFFFF, 0xFF15171A),
     onSurfaceVariant: c(0xFF6B6A66, 0xFF9C9A95),
     outline: c(0xFF8F8D88, 0xFF6A6F77), outlineVariant: c(0xFFE2E0DA, 0xFF2E3238),
@@ -60,6 +60,7 @@ ThemeData buildTheme(Brightness b) {
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.primary)),
       errorStyle: TextStyle(fontSize: 14, color: s.error),
       floatingLabelBehavior: FloatingLabelBehavior.never,
     ),
@@ -74,7 +75,8 @@ ThemeData buildTheme(Brightness b) {
 - 아이콘: `Icons.*_outlined`.
 - 상태: 위험은 `colorScheme.error`, 경고는 `colorScheme.tertiary`, 성공은 `colorScheme.primary`.
 - 선은 `outlineVariant`, 입력란 테두리는 `outline`.
-- 레이블은 `labelText`가 아니라 입력란 위의 `Text`에 둔다. 오류는 `errorText`로 보여 준다.
+- 레이블은 `labelText`가 아니라 입력란 위의 `Text`에 둔다. 오류는 `errorText`로 보여 준다. 포커스된 입력란은 테두리 색만 바뀐다(1px `primary`). 더 두꺼운 링은 없다.
+- 정렬(SKILL.md 4절): `Row(crossAxisAlignment: CrossAxisAlignment.center)`. 동작이 붙은 제목 줄은 `CrossAxisAlignment.baseline`과 `textBaseline: TextBaseline.alphabetic`. 짧은 글자: `Expanded`/`Flexible` 안에서 `Text(maxLines: 1, overflow: TextOverflow.ellipsis)`, 전체 글자는 `Tooltip`에. 목록과 카드 제목은 `maxLines: 2`. 한 줄에 놓인 카드: `IntrinsicHeight`나 고정 높이로 높이를 맞춘다.
 - 모션: `Duration(milliseconds: 150)`, `Curves.easeOut`. `MediaQuery.disableAnimationsOf(context)`일 때는 모션 없음.
 - 레이아웃: 페이지를 `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`로 감싼다.
 - 유리(글래스, `lib/theme.dart`에 둔다): 불투명도 .8 surface 위에 블러, 고대비 설정에서는 블러 없는 일반 surface.

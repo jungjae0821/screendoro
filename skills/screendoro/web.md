@@ -10,7 +10,7 @@
   --font-body: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
   --font-title: 'GyeonggiTitleM', var(--font-body);
   --bg:#F7F6F3; --surface:#FFF; --border:#E2E0DA; --border-strong:#8F8D88; --hover:#EFEDE8;
-  --text:#1C1D1F; --text-muted:#6B6A66;
+  --text:#000; --text-muted:#6B6A66;
   --primary:#1F6F50; --primary-hover:#1A5E44; --on-primary:#FFF;
   --accent:#B04E1C; --on-accent:#FFF;
   --danger:#B3261E; --on-danger:#FFF; --warning:#8A5A00;
@@ -19,7 +19,7 @@
 }
 @media (prefers-color-scheme: dark) { :root {
   --bg:#15171A; --surface:#1E2125; --border:#2E3238; --border-strong:#6A6F77; --hover:#262A2F;
-  --text:#ECEBE8; --text-muted:#9C9A95;
+  --text:#FFF; --text-muted:#9C9A95;
   --primary:#4FB58A; --primary-hover:#6BC49E; --on-primary:#15171A;
   --accent:#F08A50; --on-accent:#15171A;
   --danger:#F28B82; --on-danger:#15171A; --warning:#E0B04A;
@@ -35,7 +35,10 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 :disabled, [aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
 input:not([type=checkbox], [type=radio]), select, textarea { height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
 textarea { height: auto; padding: 8px 12px; }
+input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
 [aria-invalid="true"] { border-color: var(--danger); }
+.truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 
 .glass {
@@ -50,7 +53,22 @@ textarea { height: auto; padding: 8px 12px; }
 - No raw hex outside `:root`.
 - Errors: `aria-invalid="true"` on the input, message linked with `aria-describedby`.
 - Icons: Lucide, `stroke-width: 1.75`.
+- Rows: `display: flex; align-items: center`. Heading with an action: `align-items: baseline`.
+- Short text (section 4): `.truncate` plus `title="full text"`; list and card titles: `.clamp-2`. Flex and grid children holding them need `min-width: 0`.
+- Grids of cards: `grid-template-columns: repeat(auto-fill, minmax(<fixed>, 1fr))`, `align-items: stretch`.
 
 ## Check
 Open the page and read the DOM/accessibility tree, not screenshots. Then fix every hit outside `:root`:
 `rg -n "#[0-9a-fA-F]{3,8}\b|rgba?\(" --glob "*.{css,html}"`
+
+At 1280px wide, run this in the page. It lists short text that broke into several lines; fix each hit (section 4):
+```js
+[...document.querySelectorAll('a,button,label,th,td,dt,dd,li,span,p,h1,h2,h3,h4')]
+  .filter(e => {
+    if (e.children.length || e.textContent.trim().length > 40) return false;
+    const r = document.createRange(); r.selectNodeContents(e);
+    return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1;
+  })
+  .map(e => e.textContent.trim())
+```
+Then click a text input: the only change is its border turning `--primary`.

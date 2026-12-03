@@ -18,7 +18,7 @@
   --font-body: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
   --font-title: 'GyeonggiTitleM', var(--font-body);
   --bg:#F7F6F3; --surface:#FFF; --border:#E2E0DA; --border-strong:#8F8D88; --hover:#EFEDE8;
-  --text:#1C1D1F; --text-muted:#6B6A66;
+  --text:#000; --text-muted:#6B6A66;
   --primary:#1F6F50; --primary-hover:#1A5E44; --on-primary:#FFF;
   --accent:#B04E1C; --on-accent:#FFF;
   --danger:#B3261E; --on-danger:#FFF; --warning:#8A5A00;
@@ -27,7 +27,7 @@
 }
 @media (prefers-color-scheme: dark) { :root {
   --bg:#15171A; --surface:#1E2125; --border:#2E3238; --border-strong:#6A6F77; --hover:#262A2F;
-  --text:#ECEBE8; --text-muted:#9C9A95;
+  --text:#FFF; --text-muted:#9C9A95;
   --primary:#4FB58A; --primary-hover:#6BC49E; --on-primary:#15171A;
   --accent:#F08A50; --on-accent:#15171A;
   --danger:#F28B82; --on-danger:#15171A; --warning:#E0B04A;
@@ -43,7 +43,10 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 :disabled, [aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
 input:not([type=checkbox], [type=radio]), select, textarea { height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
 textarea { height: auto; padding: 8px 12px; }
+input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
 [aria-invalid="true"] { border-color: var(--danger); }
+.truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 
 .glass {
@@ -58,7 +61,22 @@ textarea { height: auto; padding: 8px 12px; }
 - `:root` 밖에서는 hex 색상 값을 직접 쓰지 않는다.
 - 오류: 입력란에 `aria-invalid="true"`를 붙이고, 오류 문구는 `aria-describedby`로 연결한다.
 - 아이콘: Lucide, `stroke-width: 1.75`.
+- 한 줄 배치: `display: flex; align-items: center`. 동작이 붙은 제목 줄: `align-items: baseline`.
+- 짧은 글자(4절): `.truncate`와 `title="전체 글자"`. 목록과 카드 제목: `.clamp-2`. 이것을 담은 flex·grid 자식에는 `min-width: 0`이 필요하다.
+- 카드 격자: `grid-template-columns: repeat(auto-fill, minmax(<고정값>, 1fr))`, `align-items: stretch`.
 
 ## 확인
 스크린샷이 아니라 페이지를 열어 DOM/접근성 트리를 읽는다. 그다음 `:root` 밖에서 아래 검색에 걸리는 곳을 모두 고친다:
 `rg -n "#[0-9a-fA-F]{3,8}\b|rgba?\(" --glob "*.{css,html}"`
+
+1280px 너비에서 페이지에 아래 코드를 실행한다. 여러 줄로 꺾인 짧은 글자가 나오면 하나씩 고친다(4절):
+```js
+[...document.querySelectorAll('a,button,label,th,td,dt,dd,li,span,p,h1,h2,h3,h4')]
+  .filter(e => {
+    if (e.children.length || e.textContent.trim().length > 40) return false;
+    const r = document.createRange(); r.selectNodeContents(e);
+    return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1;
+  })
+  .map(e => e.textContent.trim())
+```
+그다음 글자 입력란을 눌러 본다. 바뀌는 것은 테두리가 `--primary`가 되는 것 하나뿐이어야 한다.
