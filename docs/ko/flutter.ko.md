@@ -106,14 +106,13 @@ ThemeData buildTheme(Brightness b) {
 - 아이콘: `Icons.*_outlined`.
 - 상태: 위험은 `colorScheme.error`, 경고는 `colorScheme.tertiary`, 성공은 `colorScheme.primary`.
 - 선은 `outlineVariant`, 입력란 테두리는 `outline`.
-- 레이블은 `labelText`가 아니라 입력란 위의 `Text`에 둔다. 오류는 `errorText`로 보여 준다. 포커스된 입력란은 테두리 색만 바뀐다(1px `primary`). 더 두꺼운 링은 없다.
+- 레이블은 `labelText`가 아니라 입력란 위의 `Text`에 둔다. 오류는 `errorText`로 보여 준다.
 - 정렬(SKILL.md 4절): `Row(crossAxisAlignment: CrossAxisAlignment.center)`. 동작이 붙은 제목 줄은 `CrossAxisAlignment.baseline`과 `textBaseline: TextBaseline.alphabetic`. 짧은 글자: `Expanded`/`Flexible` 안에서 `Text(maxLines: 1, overflow: TextOverflow.ellipsis)`, 전체 글자는 `Tooltip`에. 목록과 카드 제목은 `maxLines: 2`. 한 줄에 놓인 카드: `IntrinsicHeight`나 고정 높이로 높이를 맞춘다.
 - 모션: `Duration(milliseconds: 150)`, `Curves.easeOut`. `MediaQuery.disableAnimationsOf(context)`일 때는 모션 없음.
 - 레이아웃: 페이지를 `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`로 감싼다.
 - 버튼(SKILL.md 5절): 주 버튼 `FilledButton`, 보조 `OutlinedButton`, 고스트 `TextButton`, 아이콘만 있는 버튼은 `tooltip`을 준 `IconButton`. 위험: `FilledButton(style: buttonStyle(s.error, s.onError, Color.lerp(s.error, s.onSurface, .12)!))`. 촘촘하게: `style: denseButton` (위험 버튼이면 `denseButton.merge(buttonStyle(...))`). 촘촘한 아이콘 버튼: `IconButton(style: IconButton.styleFrom(fixedSize: const Size(32, 32), iconSize: 16))`. 버튼 줄: `Row(mainAxisAlignment: MainAxisAlignment.end, spacing: Space.sm)`, 주 버튼은 맨 끝. 로딩: `onPressed: null`로 두고 `.icon` 생성자에 `icon: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: <버튼 글자 색>))`.
-- 모바일 앱 바, 메뉴, 검사: `mobile.md`.
 - 대화상자와 토스트(SKILL.md 7절): `showDialog`(포커스를 가두고 되돌려 준다). 첫 입력란이나 취소 버튼에 `autofocus: true`. 토스트: `ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: ..., action: SnackBarAction(label: '되돌리기', ...), duration: const Duration(seconds: 5), behavior: SnackBarBehavior.floating))`.
-- 유리(글래스, `lib/theme.dart`에 둔다): 사진, 영상, 지도 위의 작은 컨트롤 하나에만. 불투명도 .8 surface 위에 블러, 고대비 설정에서는 블러 없는 일반 surface.
+- 유리(글래스, `lib/theme.dart`에 둔다): 불투명도 .8 surface 위에 블러, 고대비 설정에서는 블러 없는 일반 surface.
 
 ```dart
 import 'dart:ui' show ImageFilter;
