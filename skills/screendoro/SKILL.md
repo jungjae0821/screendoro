@@ -37,7 +37,7 @@ Write one line on what the product and screen are for. Give the most space and c
 Success uses `--primary`.
 
 - Spacing: `4 8 12 16 24 32 48`
-- Type: `12 14 16 20 24 32` px. Body 16 (tables 14), h1 32, h2 24. Line height 1.5 body, 1.25 headings.
+- Type: `12 14 16 20 24 32` px. Body 16 (tables 14), h1 32, h2 24, h3 20, h4 16. Line height 1.5 body, 1.25 headings.
 - Radius: 4 small, 8 buttons/inputs/cards, 12 dialogs. No pills.
 - Shadow only on floating layers: `0 4px 16px rgb(0 0 0 / .12)` (dark `.4`).
 - States: hover `--hover` (primary: `--primary-hover`); focus 2px `--primary` outline, offset 2; disabled opacity .4; selected `--primary` text on `--hover`.

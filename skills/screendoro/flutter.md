@@ -69,8 +69,30 @@ ThemeData buildTheme(Brightness b) {
 - Labels go in a `Text` above the field, not `labelText`. Errors via `errorText`.
 - Motion: `Duration(milliseconds: 150)`, `Curves.easeOut`; none when `MediaQuery.disableAnimationsOf(context)`.
 - Layout: wrap pages in `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`.
-- Glass: `ClipRRect`(12) + `BackdropFilter` over surface at .8.
+- Glass (in `lib/theme.dart`): blur over surface at .8, plain surface under high contrast.
+
+```dart
+import 'dart:ui' show ImageFilter;
+
+Widget glass(BuildContext context, Widget child) {
+  final s = Theme.of(context).colorScheme;
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  final plain = MediaQuery.highContrastOf(context);
+  final box = BoxDecoration(
+    color: plain ? s.surface : s.surface.withValues(alpha: .8),
+    borderRadius: BorderRadius.circular(Radii.lg),
+    border: Border.all(color: s.outlineVariant),
+    boxShadow: [BoxShadow(color: Color(dark ? 0x66000000 : 0x1F000000), blurRadius: 16, offset: const Offset(0, 4))],
+  );
+  final panel = DecoratedBox(decoration: box, child: child);
+  if (plain) return panel;
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(Radii.lg),
+    child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), child: panel),
+  );
+}
+```
 
 ## Check
 Run `flutter analyze`, then fix every hit of:
-`rg "Color\(0x|Colors\.|EdgeInsets\.\w+\(\d|circular\(\d" lib --glob "!**/theme.dart"`
+`rg "Color\(0x|Colors\.|EdgeInsets\.\w+\([^)]*\b[1-9]|circular\([1-9]|SizedBox\([^)]*(width|height): *[1-9]" lib --glob "!**/theme.dart"`

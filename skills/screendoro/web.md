@@ -27,9 +27,9 @@
   --glass-bg: rgb(30 33 37 / .8); --glass-border: rgb(255 255 255 / .12);
 } }
 body { font: 16px/1.5 var(--font-body); background: var(--bg); color: var(--text); }
-h1, h2 { font-family: var(--font-title); font-weight: normal; font-synthesis: none; line-height: 1.25; }
-h1 { font-size: 32px; } h2 { font-size: 24px; }
-h3 { font: 600 16px/1.25 var(--font-body); }
+h1, h2, h3 { font-family: var(--font-title); font-weight: normal; font-synthesis: none; line-height: 1.25; }
+h1 { font-size: 32px; } h2 { font-size: 24px; } h3 { font-size: 20px; }
+h4 { font: 600 16px/1.25 var(--font-body); }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 :disabled, [aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
@@ -53,4 +53,4 @@ textarea { height: auto; padding: 8px 12px; }
 
 ## Check
 Open the page and read the DOM/accessibility tree, not screenshots. Then fix every hit outside `:root`:
-`rg -n "#[0-9a-fA-F]{3,8}|rgba?\(" --glob "*.{css,html}"`
+`rg -n "#[0-9a-fA-F]{3,8}\b|rgba?\(" --glob "*.{css,html}"`
