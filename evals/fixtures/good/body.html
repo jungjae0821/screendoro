@@ -1,0 +1,22 @@
+<main style="max-width:1200px;margin:0 auto;padding:24px 16px;display:grid;gap:24px">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px">
+    <h1>Orders</h1>
+    <button class="btn btn-primary">New order</button>
+  </div>
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:14px">
+      <thead><tr><th style="text-align:left;height:40px;color:var(--text-muted);font-weight:600;border-bottom:1px solid var(--border)">Customer</th><th style="text-align:right;color:var(--text-muted);font-weight:600;border-bottom:1px solid var(--border)">Total</th></tr></thead>
+      <tbody><tr><td style="height:40px;border-bottom:1px solid var(--border)">Kim Minji</td><td class="num" style="border-bottom:1px solid var(--border)">₩42,000</td></tr>
+      <tr><td style="height:40px;border-bottom:1px solid var(--border)">Lee Joon</td><td class="num" style="border-bottom:1px solid var(--border)">₩18,500</td></tr></tbody>
+    </table>
+  </div>
+  <section style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;max-width:480px">
+    <h2>Add customer</h2>
+    <form style="display:grid;gap:16px;margin-top:16px" onsubmit="return false">
+      <label style="display:grid;gap:8px;font-size:14px;font-weight:600">Name<input name="name"></label>
+      <label style="display:grid;gap:8px;font-size:14px;font-weight:600">Plan<select><option>Basic</option></select></label>
+      <div class="actions"><button type="button" class="btn btn-ghost">Cancel</button><button class="btn btn-primary">Save</button></div>
+    </form>
+  </section>
+  <p>Read the <a href="#">order guide</a> for refunds.</p>
+</main>

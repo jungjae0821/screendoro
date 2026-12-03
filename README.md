@@ -37,6 +37,7 @@ The agent reads `SKILL.md` first, then only the other files the screen needs.
 | `flutter.md` | `ThemeData`, font setup, glass widget, Flutter checks | Flutter apps |
 | `mobile.md` | Top bar, menu button or bottom bar, sideways scrolling, web CSS and Flutter setup for these, 375px check | Screens that can be narrower than 640px |
 | `tables-forms.md` | Table and form rules | Screens with a table or a form |
+| `colors.js` | Checks every color pair's contrast and turns a brand color into passing light and dark values (Node, no dependencies) | When a color changes |
 
 Korean translations of each file are in `docs/ko/`. They are for people and are not installed.
 
@@ -45,6 +46,7 @@ Korean translations of each file are in `docs/ko/`. They are for people and are 
 - Start each screen with one line about what the product is.
 - Fixed values for color (primary, accent, neutrals, danger, warning; light and dark, all text pairs 4.5:1 or higher, input borders 3:1), spacing (4px base), type scale, radius (4 / 8 / 12px), motion (150ms), and layout (1200px max, breakpoints 640 / 1024).
 - Text is black in light mode and white in dark mode.
+- A brand color, only when one is given, replaces just the primary (and accent) tokens, through `node colors.js brand <#hex>`, which adjusts it until every pair passes.
 - Fixed hover, focus, disabled, and selected states, and one outline icon set. Focused text inputs only change their border color, with no outer ring.
 - Alignment rules: shared left and right edges, items on a row centered on one line, short text kept on one line with an ellipsis, list titles at most 2 lines.
 - Table rules when a screen has a table: sticky header, row lines only, right-aligned tabular numbers.
@@ -59,6 +61,11 @@ Korean translations of each file are in `docs/ko/`. They are for people and are 
 - No glass or blur effects, except one floating control layer over an image or scrolling content.
 - No generic AI-template design.
 - Check the result through the DOM or widget tree before finishing.
+
+## Checking the skill
+
+- `node skills/screendoro/colors.js check` checks the contrast of every color pair in `SKILL.md`.
+- `evals/` has four fixed screen prompts and a scorer that opens the results in headless Chrome or Edge and counts rule violations, so a rule change can be compared with the previous version. See [evals/README.md](evals/README.md) (Korean).
 
 ## Upgrading from 2.x
 
