@@ -25,6 +25,32 @@ class Space { static const xs = 4.0, sm = 8.0, md = 12.0, lg = 16.0, xl = 24.0, 
 class Radii { static const sm = 4.0, md = 8.0, lg = 12.0; }
 const tabularNums = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
 
+ButtonStyle buttonStyle(Color bg, Color fg, Color hoverBg, {Color? border}) {
+  Color off(Color x) => x.withValues(alpha: x.a * .4);
+  return ButtonStyle(
+    minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Space.lg)),
+    shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md))),
+    textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+    iconSize: const WidgetStatePropertyAll(20),
+    elevation: const WidgetStatePropertyAll(0),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    backgroundColor: WidgetStateProperty.resolveWith((st) =>
+        st.contains(WidgetState.disabled) ? off(bg) : st.contains(WidgetState.hovered) ? hoverBg : bg),
+    foregroundColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.disabled) ? off(fg) : fg),
+    side: WidgetStateProperty.resolveWith((st) => border == null
+        ? BorderSide.none
+        : BorderSide(color: st.contains(WidgetState.disabled) ? off(border) : border)),
+  );
+}
+
+const denseButton = ButtonStyle(
+  minimumSize: WidgetStatePropertyAll(Size(0, 32)),
+  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Space.md)),
+  iconSize: WidgetStatePropertyAll(16),
+);
+
 ThemeData buildTheme(Brightness b) {
   final d = b == Brightness.dark;
   Color c(int light, int dark) => Color(d ? dark : light);
@@ -40,10 +66,11 @@ ThemeData buildTheme(Brightness b) {
   );
   const title = TextStyle(fontFamily: 'GyeonggiTitleM', fontWeight: FontWeight.normal, height: 1.25);
   final r8 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
+  final hover = c(0xFFEFEDE8, 0xFF262A2F);
   return ThemeData(
     colorScheme: s,
     scaffoldBackgroundColor: c(0xFFF7F6F3, 0xFF15171A),
-    hoverColor: c(0xFFEFEDE8, 0xFF262A2F),
+    hoverColor: hover,
     textTheme: TextTheme(
       headlineMedium: title.copyWith(fontSize: 32),
       headlineSmall: title.copyWith(fontSize: 24),
@@ -64,7 +91,12 @@ ThemeData buildTheme(Brightness b) {
       errorStyle: TextStyle(fontSize: 14, color: s.error),
       floatingLabelBehavior: FloatingLabelBehavior.never,
     ),
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: r8)),
+    filledButtonTheme: FilledButtonThemeData(style: buttonStyle(s.primary, s.onPrimary, c(0xFF1A5E44, 0xFF6BC49E))),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle(s.surface, s.onSurface, hover, border: s.outline)),
+    textButtonTheme: TextButtonThemeData(style: buttonStyle(Colors.transparent, s.onSurface, hover)),
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
+      fixedSize: const Size(40, 40), iconSize: 20, shape: r8, foregroundColor: s.onSurface,
+      hoverColor: hover, tapTargetSize: MaterialTapTargetSize.shrinkWrap)),
     dividerTheme: DividerThemeData(color: s.outlineVariant, thickness: 1, space: 1),
   );
 }
@@ -79,6 +111,7 @@ ThemeData buildTheme(Brightness b) {
 - 정렬(SKILL.md 4절): `Row(crossAxisAlignment: CrossAxisAlignment.center)`. 동작이 붙은 제목 줄은 `CrossAxisAlignment.baseline`과 `textBaseline: TextBaseline.alphabetic`. 짧은 글자: `Expanded`/`Flexible` 안에서 `Text(maxLines: 1, overflow: TextOverflow.ellipsis)`, 전체 글자는 `Tooltip`에. 목록과 카드 제목은 `maxLines: 2`. 한 줄에 놓인 카드: `IntrinsicHeight`나 고정 높이로 높이를 맞춘다.
 - 모션: `Duration(milliseconds: 150)`, `Curves.easeOut`. `MediaQuery.disableAnimationsOf(context)`일 때는 모션 없음.
 - 레이아웃: 페이지를 `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`로 감싼다.
+- 버튼(SKILL.md 5절): 주 버튼 `FilledButton`, 보조 `OutlinedButton`, 고스트 `TextButton`, 아이콘만 있는 버튼은 `tooltip`을 준 `IconButton`. 위험: `FilledButton(style: buttonStyle(s.error, s.onError, Color.lerp(s.error, s.onSurface, .12)!))`. 촘촘하게: `style: denseButton` (위험 버튼이면 `denseButton.merge(buttonStyle(...))`). 촘촘한 아이콘 버튼: `IconButton(style: IconButton.styleFrom(fixedSize: const Size(32, 32), iconSize: 16))`. 버튼 줄: `Row(mainAxisAlignment: MainAxisAlignment.end, spacing: Space.sm)`, 주 버튼은 맨 끝. 로딩: `onPressed: null`로 두고 `.icon` 생성자에 `icon: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: <버튼 글자 색>))`.
 - 모바일 앱 바, 메뉴, 검사: `mobile.md`.
 - 유리(글래스, `lib/theme.dart`에 둔다): 불투명도 .8 surface 위에 블러, 고대비 설정에서는 블러 없는 일반 surface.
 

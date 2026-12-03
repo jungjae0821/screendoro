@@ -68,9 +68,24 @@ Success uses `--primary`.
 - Label and value pairs: one fixed-width label column, values start on the same left line.
 - Desktop: check at 1280px wide.
 
-## 5. Empty and loading
+## 5. Buttons
+- Four kinds, no others:
+  - Primary: `--primary` fill, `--on-primary` text. One per form, dialog or toolbar; it is the main action there.
+  - Secondary: `--surface` fill, 1px `--border-strong`, `--text` text.
+  - Ghost: no fill or border, `--text` text. For minor actions and icon-only buttons.
+  - Danger: `--danger` fill, `--on-danger` text. Only for the final step of a destructive action (the confirm button in its dialog).
+- Size: height 40, padding 0 16, radius 8, text 14px 600, icon 20, gap 8 between icon and text. Dense (tables, toolbars): height 32, padding 0 12, icon 16. Icon-only: square 40 (dense 32).
+- Hover: primary `--primary-hover`; secondary and ghost `--hover` fill; danger `--danger` mixed 12% toward `--text`. Pressed adds nothing. Disabled .4 and no hover.
+- Text: a verb or verb plus noun ("Save", "Delete file"), sentence case, one line, never all caps. Icon before text. Icon-only buttons need an accessible name and a tooltip.
+- Width fits the text. Buttons in one row share a height and sit 8 apart.
+- Groups: the primary is last (right end), cancel or secondary before it. Form and dialog actions sit at the bottom right.
+- Loading: the button is disabled, a 16px spinner replaces its icon (or comes before the text), the text and width stay.
+- Going somewhere is a link, doing something is a button. Links in text: `--primary`, underline on hover.
+- No shadow, gradient, pill shape or outline-only primary.
+
+## 6. Empty and loading
 - Empty: one sentence and one action. No illustrations or emoji.
 - Loading: skeleton in the content's shape; spinner only inside a button.
 
-## 6. Check before finishing
+## 7. Check before finishing
 Re-check this file and every other file you read with the check in `web.md` or `flutter.md`, plus the one in `mobile.md` if you read it.

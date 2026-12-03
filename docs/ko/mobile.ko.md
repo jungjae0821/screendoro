@@ -15,19 +15,18 @@
 - 메뉴 항목이 5개 이상: 탑바 왼쪽 끝의 40px 메뉴 버튼(아이콘과 `aria-label`)을 누르면 탑바 아래에 화면 너비의 패널이 열린다. 링크는 한 줄에 하나, 높이 48px. 링크를 누르거나 Escape, 버튼을 누르면 닫힌다.
 - 메뉴 항목이 4개 이하: 대신 콘텐츠 위에 떠 있는 아래쪽 메뉴 막대. 아이콘 아래 12px 레이블, 현재 항목은 `--primary`. 반투명(유리, `SKILL.md` 3절)이라 뒤의 콘텐츠가 보이고, 안전 영역 위에 놓이며, 페이지 아래에 막대 높이만큼 여백을 두어 가려지는 내용이 없게 한다.
 - 메뉴 항목을 옆으로 스크롤해야 보이는 화면 밖에 숨기지 않는다.
-- 버튼 묶음과 필터 칩은 한 줄로 두고 옆으로 스크롤한다. 버튼마다 글자는 한 줄.
+- 폼과 대화상자의 동작 버튼: 화면 너비로 늘려 위아래로 쌓고, 주 버튼이 맨 위.
+- 그 밖의 버튼 묶음과 필터 칩은 한 줄로 두고 옆으로 스크롤한다. 버튼마다 글자는 한 줄.
 - 이미지 옆 글자: 글자 칸이 20자보다 좁아지면 이미지를 글자 위로 올린다.
 - 나란히 놓인 블록(두 칸, 이전/다음)은 한 칸으로 쌓는다. 레이블과 값 쌍은 레이블 칸을 좁힌다.
 - 페이지가 옆으로 스크롤되지 않는다. 375px 너비에서 확인한다.
 
 ## 웹
-`web.md`의 CSS 뒤에 아래를 붙인다(같은 토큰과 `.glass`를 쓴다):
+`web.md`의 CSS 뒤에 아래를 붙인다(같은 토큰과 `.glass`, `.icon-btn`을 쓴다):
 
 ```css
 .topbar { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; height: 56px; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
 .topbar-title { text-align: center; font-size: 20px; }
-.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; }
-.icon-btn:hover { background: var(--hover); }
 .menu-panel { position: fixed; top: 56px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-float); padding: 8px 0; z-index: 9; }
 .menu-panel a { display: flex; align-items: center; height: 48px; padding: 0 16px; color: var(--text); text-decoration: none; }
 .menu-panel a:hover { background: var(--hover); }
@@ -36,6 +35,7 @@
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex: 1; font-size: 12px; color: var(--text); text-decoration: none; }
 .tabbar a[aria-current="page"] { color: var(--primary); font-weight: 600; }
 body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+@media (max-width: 639px) { .actions { flex-direction: column-reverse; align-items: stretch; } }
 ```
 
 - 메뉴: `.topbar` 안의 `.icon-btn`(Lucide `menu` / `x`, `aria-expanded`, `aria-controls`)으로 `.menu-panel`을 연다. 항목이 4개 이하면 `.tabbar.glass`. 이것들은 640px 미만에서만 보이고, 데스크톱은 원래 메뉴를 쓴다.
@@ -47,6 +47,7 @@ body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 - `AppBar(centerTitle: true)`.
 - 메뉴 항목이 5개 이상: `leading`의 메뉴 `IconButton`으로 `Drawer`를 연다.
 - 4개 이하: `Scaffold(extendBody: true)`와 `NavigationBar`를 쓰고, 배경은 `glass`(`flutter.md`에 있음)로 해서 콘텐츠가 비쳐 보이게 하며, 목록 아래 여백은 `MediaQuery.paddingOf(context).bottom + 80`.
+- 폼과 대화상자의 동작 버튼: 너비를 채운 버튼(`minimumSize: Size.fromHeight(40)`)을 `Column`에 쌓고, 주 버튼이 먼저.
 - 필터 칩은 가로 `SingleChildScrollView`에 넣는다.
 
 375 논리 픽셀 너비에서 확인(휴대폰 에뮬레이터나 `MediaQuery` 재정의): 넘침(overflow) 경고가 없고, 모든 메뉴 항목에 닿을 수 있으며, 아래쪽 막대에 가려지는 내용이 없어야 한다.
