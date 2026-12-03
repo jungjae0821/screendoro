@@ -76,7 +76,10 @@ input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { o
 - Short text (section 4): `.truncate` plus `title="full text"`; list and card titles: `.clamp-2`. Flex and grid children holding them need `min-width: 0`.
 - Grids of cards: `grid-template-columns: repeat(auto-fill, minmax(<fixed>, 1fr))`, `align-items: stretch`.
 - Buttons (`SKILL.md` section 5): `<button class="btn btn-primary">`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`; dense adds `.btn-sm`. Icon-only: `.icon-btn` with `aria-label` and `title`. Button rows go in `.actions`. Loading: `disabled aria-busy="true"` and `<span class="spinner" aria-hidden="true"></span>` in place of the icon.
-- Mobile top bar, menus and checks: `mobile.md`.
+- Dialogs (`SKILL.md` section 7): native `<dialog>` opened with `showModal()`; it keeps focus inside and closes on Escape. Add `autofocus` to the first field or the cancel button, and on `close` move focus back to the opener. Style it with `--surface`, radius 12, `--shadow-float`, padding 24, `::backdrop { background: rgb(0 0 0 / .4); }`.
+- Toasts: one `<div role="status" aria-live="polite">` fixed at the bottom center, `--text` on `--surface` with `--shadow-float`, radius 8.
+- Glass (`.glass`): only for one small control over a photo, video or map.
+- Mobile top bar, menus, touch sizes and checks: `mobile.md`.
 
 ## Check
 Open the page and read the DOM/accessibility tree, not screenshots. Then fix every hit outside `:root`:

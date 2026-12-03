@@ -11,9 +11,10 @@
 640px보다 좁아질 수 있는 화면이면 읽는다. 이 규칙은 640px 미만에서 적용되며, `SKILL.md`도 그대로 적용된다.
 
 ## 규칙
+- 터치 크기: 모든 버튼, 아이콘만 있는 버튼, 입력란, 선택 상자는 촘촘한 것까지 높이 44px(아이콘만 있는 버튼은 44 정사각형). 누를 수 있는 행과 메뉴 항목은 높이 48px 이상.
 - 탑바: 높이 56px, 페이지나 제품 제목은 가운데 정렬. 왼쪽에는 메뉴 버튼(있을 때), 오른쪽에는 동작 하나나 같은 너비의 빈 칸을 두어 제목이 가운데에 오게 한다.
-- 메뉴 항목이 5개 이상: 탑바 왼쪽 끝의 40px 메뉴 버튼(아이콘과 `aria-label`)을 누르면 탑바 아래에 화면 너비의 패널이 열린다. 링크는 한 줄에 하나, 높이 48px. 링크를 누르거나 Escape, 버튼을 누르면 닫힌다.
-- 메뉴 항목이 4개 이하: 대신 콘텐츠 위에 떠 있는 아래쪽 메뉴 막대. 아이콘 아래 12px 레이블, 현재 항목은 `--primary`. 반투명(유리, `SKILL.md` 3절)이라 뒤의 콘텐츠가 보이고, 안전 영역 위에 놓이며, 페이지 아래에 막대 높이만큼 여백을 두어 가려지는 내용이 없게 한다.
+- 메뉴 항목이 5개 이상: 탑바 왼쪽 끝의 44px 메뉴 버튼(아이콘과 `aria-label`)을 누르면 탑바 아래에 화면 너비의 패널이 열린다. 링크는 한 줄에 하나, 높이 48px. 링크를 누르거나 Escape, 버튼을 누르면 닫힌다.
+- 메뉴 항목이 4개 이하: 대신 콘텐츠 위에 떠 있는 아래쪽 메뉴 막대. 아이콘 아래 12px 레이블, 현재 항목은 `--primary`. 반투명(`--surface` 불투명도 92%, 블러 없음이라 GPU를 쓰지 않음)이라 뒤의 콘텐츠가 보이고, 1px `--border`, 모서리 12, `--shadow-float`를 두며, 안전 영역 위에 놓이며, 페이지 아래에 막대 높이만큼 여백을 두어 가려지는 내용이 없게 한다.
 - 메뉴 항목을 옆으로 스크롤해야 보이는 화면 밖에 숨기지 않는다.
 - 폼과 대화상자의 동작 버튼: 화면 너비로 늘려 위아래로 쌓고, 주 버튼이 맨 위.
 - 그 밖의 버튼 묶음과 필터 칩은 한 줄로 두고 옆으로 스크롤한다. 버튼마다 글자는 한 줄.
@@ -22,23 +23,30 @@
 - 페이지가 옆으로 스크롤되지 않는다. 375px 너비에서 확인한다.
 
 ## 웹
-`web.md`의 CSS 뒤에 아래를 붙인다(같은 토큰과 `.glass`, `.icon-btn`을 쓴다):
+`web.md`의 CSS 뒤에 아래를 붙인다(같은 토큰과 `.icon-btn`을 쓴다):
 
 ```css
-.topbar { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; height: 56px; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.topbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 56px; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
 .topbar-title { text-align: center; font-size: 20px; }
 .menu-panel { position: fixed; top: 56px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-float); padding: 8px 0; z-index: 9; }
 .menu-panel a { display: flex; align-items: center; height: 48px; padding: 0 16px; color: var(--text); text-decoration: none; }
 .menu-panel a:hover { background: var(--hover); }
 .menu-panel a[aria-current="page"] { color: var(--primary); background: var(--hover); font-weight: 600; }
-.tabbar { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; height: 64px; z-index: 10; } /* "glass" 클래스를 함께 붙인다 */
+:root { --bar-bg: rgb(255 255 255 / .92); }
+@media (prefers-color-scheme: dark) { :root { --bar-bg: rgb(30 33 37 / .92); } }
+@media (prefers-reduced-transparency: reduce) { :root { --bar-bg: var(--surface); } }
+.tabbar { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; height: 64px; z-index: 10; background: var(--bar-bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-float); }
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex: 1; font-size: 12px; color: var(--text); text-decoration: none; }
 .tabbar a[aria-current="page"] { color: var(--primary); font-weight: 600; }
 body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
-@media (max-width: 639px) { .actions { flex-direction: column-reverse; align-items: stretch; } }
+@media (max-width: 639px) {
+  .actions { flex-direction: column-reverse; align-items: stretch; }
+  .btn, .btn-sm, input:not([type=checkbox], [type=radio]), select { height: 44px; }
+  .icon-btn, .icon-btn.btn-sm { width: 44px; height: 44px; }
+}
 ```
 
-- 메뉴: `.topbar` 안의 `.icon-btn`(Lucide `menu` / `x`, `aria-expanded`, `aria-controls`)으로 `.menu-panel`을 연다. 항목이 4개 이하면 `.tabbar.glass`. 이것들은 640px 미만에서만 보이고, 데스크톱은 원래 메뉴를 쓴다.
+- 메뉴: `.topbar` 안의 `.icon-btn`(Lucide `menu` / `x`, `aria-expanded`, `aria-controls`)으로 `.menu-panel`을 연다. 항목이 4개 이하면 `.tabbar`. 이것들은 640px 미만에서만 보이고, 데스크톱은 원래 메뉴를 쓴다.
 - 버튼 묶음: `display: flex; overflow-x: auto; max-width: 100%`, 자식은 `flex: none; white-space: nowrap`.
 
 375px 너비에서 확인: `document.documentElement.scrollWidth === innerWidth`가 참이어야 하고, `web.md`의 줄바꿈 검사 결과가 비어 있어야 하며, 모든 메뉴 항목에 닿을 수 있고, 아래쪽 막대에 가려지는 내용이 없어야 한다.
@@ -46,8 +54,9 @@ body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 ## Flutter
 - `AppBar(centerTitle: true)`.
 - 메뉴 항목이 5개 이상: `leading`의 메뉴 `IconButton`으로 `Drawer`를 연다.
-- 4개 이하: `Scaffold(extendBody: true)`와 `NavigationBar`를 쓰고, 배경은 `glass`(`flutter.md`에 있음)로 해서 콘텐츠가 비쳐 보이게 하며, 목록 아래 여백은 `MediaQuery.paddingOf(context).bottom + 80`.
-- 폼과 대화상자의 동작 버튼: 너비를 채운 버튼(`minimumSize: Size.fromHeight(40)`)을 `Column`에 쌓고, 주 버튼이 먼저.
+- 4개 이하: `Scaffold(extendBody: true)`와 `NavigationBar`를 쓰고, `backgroundColor: colorScheme.surface.withValues(alpha: .92)`(블러 없음)로 콘텐츠가 비쳐 보이게 하며, 목록 아래 여백은 `MediaQuery.paddingOf(context).bottom + 80`.
+- 터치 크기: 버튼, 아이콘 버튼, 입력란은 높이 44(`minimumSize: Size(0, 44)`, `IconButton` `fixedSize: Size(44, 44)`, 입력란 `contentPadding` 세로 12). `tapTargetSize: shrinkWrap`을 지정하지 않아 휴대폰에서 기본 48 터치 영역을 유지한다.
+- 폼과 대화상자의 동작 버튼: 너비를 채운 버튼(`minimumSize: Size.fromHeight(44)`)을 `Column`에 쌓고, 주 버튼이 먼저.
 - 필터 칩은 가로 `SingleChildScrollView`에 넣는다.
 
 375 논리 픽셀 너비에서 확인(휴대폰 에뮬레이터나 `MediaQuery` 재정의): 넘침(overflow) 경고가 없고, 모든 메뉴 항목에 닿을 수 있으며, 아래쪽 막대에 가려지는 내용이 없어야 한다.

@@ -84,7 +84,10 @@ input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { o
 - 짧은 글자(4절): `.truncate`와 `title="전체 글자"`. 목록과 카드 제목: `.clamp-2`. 이것을 담은 flex·grid 자식에는 `min-width: 0`이 필요하다.
 - 카드 격자: `grid-template-columns: repeat(auto-fill, minmax(<고정값>, 1fr))`, `align-items: stretch`.
 - 버튼(`SKILL.md` 5절): `<button class="btn btn-primary">`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`. 촘촘하게 쓸 때는 `.btn-sm`을 더한다. 아이콘만 있는 버튼: `.icon-btn`에 `aria-label`과 `title`. 버튼 줄은 `.actions`에 넣는다. 로딩: `disabled aria-busy="true"`를 붙이고 아이콘 자리에 `<span class="spinner" aria-hidden="true"></span>`.
-- 모바일 탑바, 메뉴, 검사: `mobile.md`.
+- 대화상자(`SKILL.md` 7절): 네이티브 `<dialog>`를 `showModal()`로 연다. 포커스를 안에 가두고 Escape로 닫힌다. 첫 입력란이나 취소 버튼에 `autofocus`를 붙이고, `close` 때 포커스를 연 컨트롤로 되돌린다. 스타일은 `--surface`, 모서리 12, `--shadow-float`, 안쪽 여백 24, `::backdrop { background: rgb(0 0 0 / .4); }`.
+- 토스트: 아래 가운데에 고정한 `<div role="status" aria-live="polite">` 하나. `--surface` 위 `--text`, `--shadow-float`, 모서리 8.
+- 유리(`.glass`): 사진, 영상, 지도 위의 작은 컨트롤 하나에만.
+- 모바일 탑바, 메뉴, 터치 크기, 검사: `mobile.md`.
 
 ## 확인
 스크린샷이 아니라 페이지를 열어 DOM/접근성 트리를 읽는다. 그다음 `:root` 밖에서 아래 검색에 걸리는 곳을 모두 고친다:

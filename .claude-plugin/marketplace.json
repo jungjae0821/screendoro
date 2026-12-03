@@ -1,0 +1,11 @@
+{
+  "name": "screendoro",
+  "owner": { "name": "jungjae0821" },
+  "plugins": [
+    {
+      "name": "screendoro",
+      "source": "./",
+      "description": "Design rules for building screens on the web and in Flutter"
+    }
+  ]
+}

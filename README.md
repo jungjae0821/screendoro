@@ -6,7 +6,20 @@ An agent skill that sets design rules for building screens on the web and in Flu
 
 ## Install
 
-Install for your user (`~/.claude/skills/screendoro`):
+As a Claude Code plugin (updates through `/plugin`):
+
+```
+/plugin marketplace add jungjae0821/screendoro
+/plugin install screendoro@screendoro
+```
+
+With the open skills CLI (Claude Code, Cursor, Codex and other agents):
+
+```bash
+npx skills add jungjae0821/screendoro
+```
+
+Or copy the skill folder yourself. Install for your user (`~/.claude/skills/screendoro`):
 
 ```bash
 npx github:jungjae0821/screendoro
@@ -32,10 +45,10 @@ The agent reads `SKILL.md` first, then only the other files the screen needs.
 
 | File | Contents | When it is read |
 |---|---|---|
-| `SKILL.md` | Values (color, spacing, type, radius, motion, layout), shared rules, alignment, buttons, empty and loading states, final check | Always |
+| `SKILL.md` | Values (color, spacing, type, radius, motion, layout), shared rules, alignment, buttons, empty and loading states, dialogs, toasts and destructive actions, final check | Always |
 | `web.md` | CSS tokens and base styles, buttons, glass, web checks | Web screens |
 | `flutter.md` | `ThemeData`, font setup, glass widget, Flutter checks | Flutter apps |
-| `mobile.md` | Top bar, menu button or bottom bar, sideways scrolling, web CSS and Flutter setup for these, 375px check | Screens that can be narrower than 640px |
+| `mobile.md` | 44px touch sizes, top bar, menu button or bottom bar, sideways scrolling, web CSS and Flutter setup for these, 375px check | Screens that can be narrower than 640px |
 | `tables-forms.md` | Table and form rules | Screens with a table or a form |
 | `colors.js` | Checks every color pair's contrast and turns a brand color into passing light and dark values (Node, no dependencies) | When a color changes |
 
@@ -44,21 +57,23 @@ Korean translations of each file are in `docs/ko/`. They are for people and are 
 ## Rules
 
 - Start each screen with one line about what the product is.
+- If the project already has a design system, its values and components stay; only the layout, alignment, button-order, state and anti-template rules apply.
 - Fixed values for color (primary, accent, neutrals, danger, warning; light and dark, all text pairs 4.5:1 or higher, input borders 3:1), spacing (4px base), type scale, radius (4 / 8 / 12px), motion (150ms), and layout (1200px max, breakpoints 640 / 1024).
 - Text is black in light mode and white in dark mode.
 - A brand color, only when one is given, replaces just the primary (and accent) tokens, through `node colors.js brand <#hex>`, which adjusts it until every pair passes.
 - Fixed hover, focus, disabled, and selected states, and one outline icon set. Focused text inputs only change their border color, with no outer ring.
 - Alignment rules: shared left and right edges, items on a row centered on one line, short text kept on one line with an ellipsis, list titles at most 2 lines.
 - Table rules when a screen has a table: sticky header, row lines only, right-aligned tabular numbers.
-- Form rules when a screen has a form: label above the input, error text and border in the danger color with an icon, "(optional)" instead of required stars.
+- Form rules when a screen has a form: label above the input, error text and border in the danger color with an icon, "(optional)" instead of required stars, Enter submits, focus moves to the first error, correct input types and `autocomplete`, a warning before losing unsaved changes.
+- Dialogs keep focus inside, close on Escape and return focus. A destructive action gets either a confirm dialog naming the object or an Undo toast. Toasts only report an action just taken.
 - Empty screens get one sentence and one action; loading uses skeletons, spinners only inside buttons.
 - The Gyeonggi Cheonnyeon title font (경기천년제목) is only for headings 20px and larger; everything else uses the system sans font.
-- Four button kinds (primary, secondary, ghost, danger) with fixed sizes (40px, dense 32px), hover, disabled and loading states; one primary per form, dialog or toolbar, placed last. No pill-shaped, shadowed or all-caps buttons.
+- Four button kinds (primary, secondary, ghost, danger) with fixed sizes (40px, dense 32px, 44px on touch screens), hover, disabled and loading states; one primary per form, dialog or toolbar, placed last. No pill-shaped, shadowed or all-caps buttons.
 - No subtitle or description text under a title, and no extra notes under tables, lists or sections.
-- Mobile rules: centered top bar title; a menu button at the top left for 5 or more items, or a translucent bottom bar for 4 or fewer that never hides content; button groups scroll sideways on one line; no sideways page scroll at 375px.
+- Mobile rules: buttons and inputs 44px high; centered top bar title; a menu button at the top left for 5 or more items, or a translucent bottom bar (no blur) for 4 or fewer that never hides content; button groups scroll sideways on one line; no sideways page scroll at 375px.
 - No double borders.
 - No colored side stripe to mark selection or emphasis.
-- No glass or blur effects, except one floating control layer over an image or scrolling content.
+- No glass or blur effects, because blur costs GPU; the only exception is one small control over a photo, video or map.
 - No generic AI-template design.
 - Check the result through the DOM or widget tree before finishing.
 

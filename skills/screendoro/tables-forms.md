@@ -13,6 +13,9 @@ Read when the screen has a table or a form. Values come from `SKILL.md` section 
 - Input: height 40 (dense 32), padding 0 12, 1px `--border-strong`, radius 8, bg `--surface`. Focused: border `--primary`, no outline or ring.
 - Label above, 14px 600 `--text`. Never use the placeholder as the label.
 - Help or error text below, 14px. Error: `--danger` text and border, plus an icon.
-- Validate on blur or submit, not on every keystroke.
+- Validate on blur or submit, not on every keystroke. Keep the submit button enabled; on a failed submit, show every error and move focus to the first invalid field. Keep what the user typed.
+- Enter in a single-line field submits the form.
+- Use the right input type and `autocomplete` (`email`, `tel`, `name`, `current-password`, `new-password`; Flutter `keyboardType` and `autofillHints`). Never block paste.
+- If leaving would lose unsaved changes, ask first.
 - Mark optional fields "(optional)"; do not star required ones.
 - One primary button per form, at the end.
