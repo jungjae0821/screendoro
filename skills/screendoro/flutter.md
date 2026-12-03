@@ -89,6 +89,13 @@ ThemeData buildTheme(Brightness b) {
       fixedSize: const Size(40, 40), iconSize: 20, shape: r8, foregroundColor: s.onSurface,
       hoverColor: hover)),
     dividerTheme: DividerThemeData(color: s.outlineVariant, thickness: 1, space: 1),
+    navigationDrawerTheme: NavigationDrawerThemeData(
+      backgroundColor: s.surface, indicatorColor: hover, indicatorShape: r8,
+      labelTextStyle: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected)
+          ? TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: s.primary)
+          : TextStyle(fontSize: 14, color: s.onSurface)),
+      iconTheme: WidgetStateProperty.resolveWith((st) =>
+          IconThemeData(size: 20, color: st.contains(WidgetState.selected) ? s.primary : s.onSurface))),
   );
 }
 ```

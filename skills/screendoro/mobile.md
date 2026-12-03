@@ -43,7 +43,7 @@ body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 
 ## Flutter
 - `AppBar(centerTitle: true)`.
-- 5 or more menu items: `leading` menu `IconButton` opening a `Drawer`.
+- 5 or more menu items: `leading` menu `IconButton` opening a `NavigationDrawer` with `selectedIndex` set to the current page; its selected look comes from `navigationDrawerTheme` in `flutter.md`. No bar or border on one side.
 - 4 or fewer: `NavigationBar` with `Scaffold(extendBody: true)` and `backgroundColor: colorScheme.surface.withValues(alpha: .92)`, and list bottom padding `MediaQuery.paddingOf(context).bottom + 80`.
 - Touch size: buttons, icon buttons and fields are 44 high (`minimumSize: Size(0, 44)`, `IconButton` `fixedSize: Size(44, 44)`, field `contentPadding` vertical 12); do not set `tapTargetSize: shrinkWrap`, so phones keep the default 48 tap area.
 - Form and dialog actions: a `Column` of full-width buttons (`minimumSize: Size.fromHeight(44)`), primary first.

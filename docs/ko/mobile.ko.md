@@ -51,7 +51,7 @@ body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 
 ## Flutter
 - `AppBar(centerTitle: true)`.
-- 메뉴 항목이 5개 이상: `leading`의 메뉴 `IconButton`으로 `Drawer`를 연다.
+- 메뉴 항목이 5개 이상: `leading`의 메뉴 `IconButton`으로 `NavigationDrawer`를 열고, `selectedIndex`를 현재 페이지로 맞춘다. 선택된 모양은 `flutter.md`의 `navigationDrawerTheme`에서 온다. 한쪽에 막대나 테두리를 두지 않는다.
 - 4개 이하: `Scaffold(extendBody: true)`와 `NavigationBar`를 쓰고, `backgroundColor: colorScheme.surface.withValues(alpha: .92)`를 쓰며, 목록 아래 여백은 `MediaQuery.paddingOf(context).bottom + 80`.
 - 터치 크기: 버튼, 아이콘 버튼, 입력란은 높이 44(`minimumSize: Size(0, 44)`, `IconButton` `fixedSize: Size(44, 44)`, 입력란 `contentPadding` 세로 12). `tapTargetSize: shrinkWrap`을 지정하지 않아 휴대폰에서 기본 48 터치 영역을 유지한다.
 - 폼과 대화상자의 동작 버튼: 너비를 채운 버튼(`minimumSize: Size.fromHeight(44)`)을 `Column`에 쌓고, 주 버튼이 먼저.

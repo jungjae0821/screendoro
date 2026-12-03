@@ -67,6 +67,9 @@ input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { o
 .actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
 :is(p, td, dd) > a:not([class]) { color: var(--primary); text-decoration: none; }
 :is(p, td, dd) > a:not([class]):hover { text-decoration: underline; }
+.side-nav a { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 8px; color: var(--text); text-decoration: none; }
+.side-nav a:hover { background: var(--hover); }
+.side-nav a[aria-current="page"] { color: var(--primary); background: var(--hover); font-weight: 600; }
 ```
 
 - No raw hex outside `:root`.
@@ -77,6 +80,7 @@ input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { o
 - Grids of cards: `grid-template-columns: repeat(auto-fill, minmax(<fixed>, 1fr))`, `align-items: stretch`.
 - Buttons (`SKILL.md` section 5): `<button class="btn btn-primary">`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`; dense adds `.btn-sm`. Icon-only: `.icon-btn` with `aria-label` and `title`. Button rows go in `.actions`. Loading: `disabled aria-busy="true"` and `<span class="spinner" aria-hidden="true"></span>` in place of the icon.
 - Dialogs (`SKILL.md` section 7): native `<dialog>` opened with `showModal()`; it keeps focus inside and closes on Escape. Add `autofocus` to the first field or the cancel button, and on `close` move focus back to the opener. Style it with `--surface`, radius 12, `--shadow-float`, padding 24, `::backdrop { background: rgb(0 0 0 / .4); }`.
+- Sidebar menu: `<nav class="side-nav" aria-label="...">` with links one per row; the current link gets `aria-current="page"`. Mark it only with that background, color and weight, never a bar or border on one side.
 - Toasts: one `<div role="status" aria-live="polite">` fixed at the bottom center, `--text` on `--surface` with `--shadow-float`, radius 8.
 
 ## Check
