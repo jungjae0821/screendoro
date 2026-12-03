@@ -27,9 +27,11 @@ Running the command again updates the skill. Node 16.7 or later is required.
 ## Rules
 
 - Start each screen with one line about what the product is.
-- Fixed values for color (primary, accent, neutrals; light and dark, all text pairs 4.5:1 or higher), spacing (4px base), type scale, and radius (4 / 8 / 12px).
+- Fixed values for color (primary, accent, neutrals, danger, warning; light and dark, all text pairs 4.5:1 or higher, input borders 3:1), spacing (4px base), type scale, radius (4 / 8 / 12px), motion (150ms), and layout (1200px max, breakpoints 640 / 1024).
 - Fixed hover, focus, disabled, and selected states, and one outline icon set.
 - Table rules when a screen has a table: sticky header, row lines only, right-aligned tabular numbers.
+- Form rules when a screen has a form: label above the input, error text and border in the danger color with an icon, "(optional)" instead of required stars.
+- Empty screens get one sentence and one action; loading uses skeletons, spinners only inside buttons.
 - The Gyeonggi Cheonnyeon title font (경기천년제목) is only for headings 20px and larger; everything else uses the system sans font.
 - No pill-shaped buttons.
 - No subtitle or description text under a title.
