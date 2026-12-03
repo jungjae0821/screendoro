@@ -24,7 +24,7 @@ ThemeData buildTheme(Brightness b) {
     brightness: b,
     primary: c(0xFF1F6F50, 0xFF4FB58A), onPrimary: c(0xFFFFFFFF, 0xFF15171A),
     secondary: c(0xFFB04E1C, 0xFFF08A50), onSecondary: c(0xFFFFFFFF, 0xFF15171A),
-    surface: c(0xFFFFFFFF, 0xFF1E2125), onSurface: c(0xFF1C1D1F, 0xFFECEBE8),
+    surface: c(0xFFFFFFFF, 0xFF1E2125), onSurface: c(0xFF000000, 0xFFFFFFFF),
     tertiary: c(0xFF8A5A00, 0xFFE0B04A), onTertiary: c(0xFFFFFFFF, 0xFF15171A),
     onSurfaceVariant: c(0xFF6B6A66, 0xFF9C9A95),
     outline: c(0xFF8F8D88, 0xFF6A6F77), outlineVariant: c(0xFFE2E0DA, 0xFF2E3238),
@@ -52,6 +52,7 @@ ThemeData buildTheme(Brightness b) {
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.primary)),
       errorStyle: TextStyle(fontSize: 14, color: s.error),
       floatingLabelBehavior: FloatingLabelBehavior.never,
     ),
@@ -66,7 +67,8 @@ ThemeData buildTheme(Brightness b) {
 - Icons: `Icons.*_outlined`.
 - Status: danger `colorScheme.error`, warning `colorScheme.tertiary`, success `colorScheme.primary`.
 - Lines `outlineVariant`; input borders `outline`.
-- Labels go in a `Text` above the field, not `labelText`. Errors via `errorText`.
+- Labels go in a `Text` above the field, not `labelText`. Errors via `errorText`. Focused fields only change border color (1px `primary`), no thicker ring.
+- Alignment (SKILL.md section 4): `Row(crossAxisAlignment: CrossAxisAlignment.center)`; heading plus action uses `CrossAxisAlignment.baseline` with `textBaseline: TextBaseline.alphabetic`. Short text: `Text(maxLines: 1, overflow: TextOverflow.ellipsis)` inside `Expanded`/`Flexible`, full text in a `Tooltip`; list and card titles `maxLines: 2`. Cards in a row: `IntrinsicHeight` or a fixed height so they match.
 - Motion: `Duration(milliseconds: 150)`, `Curves.easeOut`; none when `MediaQuery.disableAnimationsOf(context)`.
 - Layout: wrap pages in `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`.
 - Glass (in `lib/theme.dart`): blur over surface at .8, plain surface under high contrast.

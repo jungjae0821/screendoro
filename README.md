@@ -30,7 +30,9 @@ Running the command again updates the skill. Node 16.7 or later is required.
 
 - Start each screen with one line about what the product is.
 - Fixed values for color (primary, accent, neutrals, danger, warning; light and dark, all text pairs 4.5:1 or higher, input borders 3:1), spacing (4px base), type scale, radius (4 / 8 / 12px), motion (150ms), and layout (1200px max, breakpoints 640 / 1024).
-- Fixed hover, focus, disabled, and selected states, and one outline icon set.
+- Text is black in light mode and white in dark mode.
+- Fixed hover, focus, disabled, and selected states, and one outline icon set. Focused text inputs only change their border color, with no outer ring.
+- Alignment rules: shared left and right edges, items on a row centered on one line, short text kept on one line with an ellipsis, list titles at most 2 lines.
 - Table rules when a screen has a table: sticky header, row lines only, right-aligned tabular numbers.
 - Form rules when a screen has a form: label above the input, error text and border in the danger color with an icon, "(optional)" instead of required stars.
 - Empty screens get one sentence and one action; loading uses skeletons, spinners only inside buttons.
