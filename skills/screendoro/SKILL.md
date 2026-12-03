@@ -39,6 +39,8 @@ Write one line on what the product and screen are for. Give the most space and c
 
 Success uses `--primary`.
 
+Brand color: only when the user or the project gives one. Run `node colors.js brand <#hex>` (add `--accent <#hex>` for a second brand color) from this skill's folder and use the printed light and dark values for `--primary`, `--primary-hover`, `--on-primary` (and the accent tokens) in place of the ones above. It darkens or lightens the color until every pair passes. Every other token stays. Without Node, keep the values above.
+
 - Spacing: `4 8 12 16 24 32 48`
 - Type: `12 14 16 20 24 32` px. Body 16 (tables 14), h1 32, h2 24, h3 20, h4 16. Line height 1.5 body, 1.25 headings.
 - Radius: 4 small, 8 buttons/inputs/cards, 12 dialogs. No pills.
@@ -88,4 +90,4 @@ Success uses `--primary`.
 - Loading: skeleton in the content's shape; spinner only inside a button.
 
 ## 7. Check before finishing
-Re-check this file and every other file you read with the check in `web.md` or `flutter.md`, plus the one in `mobile.md` if you read it.
+Re-check this file and every other file you read with the check in `web.md` or `flutter.md`, plus the one in `mobile.md` if you read it. If you changed any color value, run `node colors.js check --<token>=<#light>/<#dark>` with each value you changed (the brand command already does this).
