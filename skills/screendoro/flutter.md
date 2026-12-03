@@ -71,6 +71,7 @@ ThemeData buildTheme(Brightness b) {
 - Alignment (SKILL.md section 4): `Row(crossAxisAlignment: CrossAxisAlignment.center)`; heading plus action uses `CrossAxisAlignment.baseline` with `textBaseline: TextBaseline.alphabetic`. Short text: `Text(maxLines: 1, overflow: TextOverflow.ellipsis)` inside `Expanded`/`Flexible`, full text in a `Tooltip`; list and card titles `maxLines: 2`. Cards in a row: `IntrinsicHeight` or a fixed height so they match.
 - Motion: `Duration(milliseconds: 150)`, `Curves.easeOut`; none when `MediaQuery.disableAnimationsOf(context)`.
 - Layout: wrap pages in `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`.
+- Mobile (SKILL.md section 5): `AppBar(centerTitle: true)`. 6 or more menu items: `leading` menu `IconButton` opening a `Drawer`. 5 or fewer: `NavigationBar` with `Scaffold(extendBody: true)`, its background `glass` (below) so content shows through, and list bottom padding `MediaQuery.paddingOf(context).bottom + 80`. Filter chips in a horizontal `SingleChildScrollView`.
 - Glass (in `lib/theme.dart`): blur over surface at .8, plain surface under high contrast.
 
 ```dart

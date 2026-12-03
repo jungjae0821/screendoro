@@ -38,7 +38,8 @@ Running the command again updates the skill. Node 16.7 or later is required.
 - Empty screens get one sentence and one action; loading uses skeletons, spinners only inside buttons.
 - The Gyeonggi Cheonnyeon title font (경기천년제목) is only for headings 20px and larger; everything else uses the system sans font.
 - No pill-shaped buttons.
-- No subtitle or description text under a title.
+- No subtitle or description text under a title, and no extra notes under tables, lists or sections.
+- Mobile rules: centered top bar title; a menu button at the top left for 6 or more items, or a translucent bottom bar for 5 or fewer that never hides content; button groups scroll sideways on one line; no sideways page scroll at 375px.
 - No double borders.
 - No colored side stripe to mark selection or emphasis.
 - No glass or blur effects, except one floating control layer over an image or scrolling content.
