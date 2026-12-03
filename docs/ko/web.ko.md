@@ -1,0 +1,64 @@
+<!--
+  web.md의 한국어 번역본입니다. 사람이 읽기 위한 참고용이며, 스킬이 동작할 때는 skills/screendoro/web.md(영어)만 읽습니다.
+  이 파일은 스킬 폴더 밖에 있어서 설치되지 않습니다.
+  내용이 다르면 web.md가 기준입니다.
+-->
+
+# screendoro: 웹 (한국어 번역본)
+
+[English](../../skills/screendoro/web.md) | 한국어
+
+```css
+@font-face {
+  font-family: 'GyeonggiTitleM';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GyeonggiTitleM.woff') format('woff');
+  font-display: swap;
+}
+:root {
+  --font-body: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  --font-title: 'GyeonggiTitleM', var(--font-body);
+  --bg:#F7F6F3; --surface:#FFF; --border:#E2E0DA; --border-strong:#8F8D88; --hover:#EFEDE8;
+  --text:#1C1D1F; --text-muted:#6B6A66;
+  --primary:#1F6F50; --primary-hover:#1A5E44; --on-primary:#FFF;
+  --accent:#B04E1C; --on-accent:#FFF;
+  --danger:#B3261E; --on-danger:#FFF; --warning:#8A5A00;
+  --shadow-float: 0 4px 16px rgb(0 0 0 / .12);
+  --glass-bg: rgb(255 255 255 / .8); --glass-border: rgb(0 0 0 / .08);
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#15171A; --surface:#1E2125; --border:#2E3238; --border-strong:#6A6F77; --hover:#262A2F;
+  --text:#ECEBE8; --text-muted:#9C9A95;
+  --primary:#4FB58A; --primary-hover:#6BC49E; --on-primary:#15171A;
+  --accent:#F08A50; --on-accent:#15171A;
+  --danger:#F28B82; --on-danger:#15171A; --warning:#E0B04A;
+  --shadow-float: 0 4px 16px rgb(0 0 0 / .4);
+  --glass-bg: rgb(30 33 37 / .8); --glass-border: rgb(255 255 255 / .12);
+} }
+body { font: 16px/1.5 var(--font-body); background: var(--bg); color: var(--text); }
+h1, h2, h3 { font-family: var(--font-title); font-weight: normal; font-synthesis: none; line-height: 1.25; }
+h1 { font-size: 32px; } h2 { font-size: 24px; } h3 { font-size: 20px; }
+h4 { font: 600 16px/1.25 var(--font-body); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+:disabled, [aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+input:not([type=checkbox], [type=radio]), select, textarea { height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+textarea { height: auto; padding: 8px 12px; }
+[aria-invalid="true"] { border-color: var(--danger); }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+
+.glass {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: 12px; box-shadow: var(--shadow-float);
+  backdrop-filter: saturate(150%) blur(20px); -webkit-backdrop-filter: saturate(150%) blur(20px);
+}
+@media (prefers-reduced-transparency: reduce) { .glass { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--surface); } }
+```
+
+- `:root` 밖에서는 hex 색상 값을 직접 쓰지 않는다.
+- 오류: 입력란에 `aria-invalid="true"`를 붙이고, 오류 문구는 `aria-describedby`로 연결한다.
+- 아이콘: Lucide, `stroke-width: 1.75`.
+
+## 확인
+스크린샷이 아니라 페이지를 열어 DOM/접근성 트리를 읽는다. 그다음 `:root` 밖에서 아래 검색에 걸리는 곳을 모두 고친다:
+`rg -n "#[0-9a-fA-F]{3,8}\b|rgba?\(" --glob "*.{css,html}"`
