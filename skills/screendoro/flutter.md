@@ -25,8 +25,10 @@ ThemeData buildTheme(Brightness b) {
     primary: c(0xFF1F6F50, 0xFF4FB58A), onPrimary: c(0xFFFFFFFF, 0xFF15171A),
     secondary: c(0xFFB04E1C, 0xFFF08A50), onSecondary: c(0xFFFFFFFF, 0xFF15171A),
     surface: c(0xFFFFFFFF, 0xFF1E2125), onSurface: c(0xFF1C1D1F, 0xFFECEBE8),
-    onSurfaceVariant: c(0xFF6B6A66, 0xFF9C9A95), outline: c(0xFFE2E0DA, 0xFF2E3238),
-    error: const Color(0xFFC0392B), onError: Colors.white,
+    tertiary: c(0xFF8A5A00, 0xFFE0B04A), onTertiary: c(0xFFFFFFFF, 0xFF15171A),
+    onSurfaceVariant: c(0xFF6B6A66, 0xFF9C9A95),
+    outline: c(0xFF8F8D88, 0xFF6A6F77), outlineVariant: c(0xFFE2E0DA, 0xFF2E3238),
+    error: c(0xFFB3261E, 0xFFF28B82), onError: c(0xFFFFFFFF, 0xFF15171A),
   );
   const title = TextStyle(fontFamily: 'GyeonggiTitleM', fontWeight: FontWeight.normal, height: 1.25);
   final r8 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
@@ -44,9 +46,17 @@ ThemeData buildTheme(Brightness b) {
       labelSmall: const TextStyle(fontSize: 12),
     ),
     iconTheme: const IconThemeData(size: 20),
-    cardTheme: CardThemeData(elevation: 0, shape: r8.copyWith(side: BorderSide(color: s.outline))),
+    cardTheme: CardThemeData(elevation: 0, shape: r8.copyWith(side: BorderSide(color: s.outlineVariant))),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true, fillColor: s.surface, isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
+      errorStyle: TextStyle(fontSize: 14, color: s.error),
+      floatingLabelBehavior: FloatingLabelBehavior.never,
+    ),
     filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: r8)),
-    dividerTheme: DividerThemeData(color: s.outline, thickness: 1, space: 1),
+    dividerTheme: DividerThemeData(color: s.outlineVariant, thickness: 1, space: 1),
   );
 }
 ```
@@ -54,6 +64,11 @@ ThemeData buildTheme(Brightness b) {
 - Body uses the platform font.
 - Widgets use only `Space`, `Radii`, `colorScheme` values. Numbers in tables merge `tabularNums`.
 - Icons: `Icons.*_outlined`.
+- Status: danger `colorScheme.error`, warning `colorScheme.tertiary`, success `colorScheme.primary`.
+- Lines `outlineVariant`; input borders `outline`.
+- Labels go in a `Text` above the field, not `labelText`. Errors via `errorText`.
+- Motion: `Duration(milliseconds: 150)`, `Curves.easeOut`; none when `MediaQuery.disableAnimationsOf(context)`.
+- Layout: wrap pages in `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`.
 - Glass: `ClipRRect`(12) + `BackdropFilter` over surface at .8.
 
 ## Check
