@@ -14,6 +14,8 @@ This file holds the shared rules. Also read:
 - Any screen that can be narrower than 640px (most web pages, every phone app): `mobile.md`.
 - A screen with a table or a form: `tables-forms.md`.
 
+Existing design system: if the project already has its own tokens, theme file or component library, keep its values and components and do not mix in section 2. Still apply sections 1, 3 (except values), 4, 5 (kinds, order, text and states; sizes come from the project), 6, 7 and 8.
+
 ## 1. Product first
 Write one line on what the product and screen are for. Give the most space and contrast to that. No hero.
 
@@ -59,7 +61,7 @@ Brand color: only when the user or the project gives one. Run `node colors.js br
 - No gradients, centered hero with tag, identical icon-card rows, emoji icons.
 - Contrast ≥4.5:1; input borders ≥3:1. Accent as text only ≥20px.
 - Status: never by color alone; add an icon or words. Accent never marks status.
-- Glass: max one per screen, only for controls floating over images or scrolling content. Text on glass uses `--text`. A mobile bottom menu bar (`mobile.md`) counts as that one; other floating controls on the screen then use `--surface`.
+- Glass (background blur): off by default, because blur costs GPU on every frame that scrolls under it. Use it only for one small control layer floating over a photo, video or map, never on large panels, lists or repeated items. Text on glass uses `--text`. The mobile bottom menu bar is translucent without blur (`mobile.md`).
 
 ## 4. Alignment and text flow
 - One grid per page. Page title, toolbars, tables, cards and footer share the same left and right edges. Nothing sticks out or is indented without a reason.
@@ -76,7 +78,7 @@ Brand color: only when the user or the project gives one. Run `node colors.js br
   - Secondary: `--surface` fill, 1px `--border-strong`, `--text` text.
   - Ghost: no fill or border, `--text` text. For minor actions and icon-only buttons.
   - Danger: `--danger` fill, `--on-danger` text. Only for the final step of a destructive action (the confirm button in its dialog).
-- Size: height 40, padding 0 16, radius 8, text 14px 600, icon 20, gap 8 between icon and text. Dense (tables, toolbars): height 32, padding 0 12, icon 16. Icon-only: square 40 (dense 32).
+- Size: height 40, padding 0 16, radius 8, text 14px 600, icon 20, gap 8 between icon and text. Dense (tables, toolbars): height 32, padding 0 12, icon 16. Icon-only: square 40 (dense 32). Touch screens (below 640px): buttons, icon-only buttons and inputs are 44 high, dense too (`mobile.md`).
 - Hover: primary `--primary-hover`; secondary and ghost `--hover` fill; danger `--danger` mixed 12% toward `--text`. Pressed adds nothing. Disabled .4 and no hover.
 - Text: a verb or verb plus noun ("Save", "Delete file"), sentence case, one line, never all caps. Icon before text. Icon-only buttons need an accessible name and a tooltip.
 - Width fits the text. Buttons in one row share a height and sit 8 apart.
@@ -89,5 +91,10 @@ Brand color: only when the user or the project gives one. Run `node colors.js br
 - Empty: one sentence and one action. No illustrations or emoji.
 - Loading: skeleton in the content's shape; spinner only inside a button.
 
-## 7. Check before finishing
+## 7. Dialogs and feedback
+- Dialog: opens with focus on its first field, or on the safe button (cancel) when it confirms something destructive. Focus stays inside while it is open. Escape and the close button close it, then focus returns to the control that opened it. Title says what happens; actions bottom right.
+- Destructive action: either a confirm dialog that names the object ("Delete 3 files?") with a Danger button, or do it at once and offer Undo in a toast. Never both, never neither.
+- Toast: for results of an action the user just took ("Saved", "File deleted · Undo"). One at a time, bottom of the screen, 4–6s, no close needed. Errors that block the user stay inline on the screen instead.
+
+## 8. Check before finishing
 Re-check this file and every other file you read with the check in `web.md` or `flutter.md`, plus the one in `mobile.md` if you read it. If you changed any color value, run `node colors.js check --<token>=<#light>/<#dark>` with each value you changed (the brand command already does this).

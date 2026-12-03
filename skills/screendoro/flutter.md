@@ -27,7 +27,6 @@ ButtonStyle buttonStyle(Color bg, Color fg, Color hoverBg, {Color? border}) {
     iconSize: const WidgetStatePropertyAll(20),
     elevation: const WidgetStatePropertyAll(0),
     overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     backgroundColor: WidgetStateProperty.resolveWith((st) =>
         st.contains(WidgetState.disabled) ? off(bg) : st.contains(WidgetState.hovered) ? hoverBg : bg),
     foregroundColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.disabled) ? off(fg) : fg),
@@ -88,7 +87,7 @@ ThemeData buildTheme(Brightness b) {
     textButtonTheme: TextButtonThemeData(style: buttonStyle(Colors.transparent, s.onSurface, hover)),
     iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
       fixedSize: const Size(40, 40), iconSize: 20, shape: r8, foregroundColor: s.onSurface,
-      hoverColor: hover, tapTargetSize: MaterialTapTargetSize.shrinkWrap)),
+      hoverColor: hover)),
     dividerTheme: DividerThemeData(color: s.outlineVariant, thickness: 1, space: 1),
   );
 }
@@ -105,7 +104,8 @@ ThemeData buildTheme(Brightness b) {
 - Layout: wrap pages in `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`.
 - Buttons (SKILL.md section 5): primary `FilledButton`, secondary `OutlinedButton`, ghost `TextButton`, icon-only `IconButton` with `tooltip`. Danger: `FilledButton(style: buttonStyle(s.error, s.onError, Color.lerp(s.error, s.onSurface, .12)!))`. Dense: `style: denseButton` (on danger, `denseButton.merge(buttonStyle(...))`). Icon-only dense: `IconButton(style: IconButton.styleFrom(fixedSize: const Size(32, 32), iconSize: 16))`. Rows: `Row(mainAxisAlignment: MainAxisAlignment.end, spacing: Space.sm)`, primary last. Loading: `onPressed: null` and `.icon` with `icon: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: <button text color>))`.
 - Mobile app bar, menus and checks: `mobile.md`.
-- Glass (in `lib/theme.dart`): blur over surface at .8, plain surface under high contrast.
+- Dialogs and toasts (SKILL.md section 7): `showDialog` (it traps focus and returns it); put `autofocus: true` on the first field or the cancel button. Toasts: `ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: ..., action: SnackBarAction(label: 'Undo', ...), duration: const Duration(seconds: 5), behavior: SnackBarBehavior.floating))`.
+- Glass (in `lib/theme.dart`): only for one small control over a photo, video or map. Blur over surface at .8, plain surface under high contrast.
 
 ```dart
 import 'dart:ui' show ImageFilter;

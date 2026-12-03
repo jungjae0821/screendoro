@@ -26,14 +26,15 @@ const VIEWS = [
 const CHECKS = {
   'contrast': 'text below 4.5:1 (3:1 for large text)',
   'wrapped-short-text': 'short text broken over several lines',
-  'button-height': 'buttons not 32 or 40px high',
+  'button-height': 'buttons not 32 or 40px high (desktop)',
+  'touch-target': 'buttons, inputs and selects under 44px high (375px)',
   'two-strong-buttons': 'form or dialog with more than one filled colored button',
   'pill': 'pill-shaped controls',
   'gradient': 'gradient backgrounds',
   'side-stripe': 'one-sided colored border',
   'static-shadow': 'shadow on something that does not float',
   'input-focus-ring': 'outline or ring on a focused text input',
-  'title-font': 'h1-h3 not in the title font',
+  'title-font': 'h1-h3 of 20px or more not in the title font',
   'emoji': 'emoji in the page',
   'page-overflow': 'sideways page scroll (mobile)',
 };
@@ -85,7 +86,7 @@ function pageChecks(isMobile, screenWidth) {
       }
     }
 
-    if (ownText && !e.children.length && e.textContent.trim().length <= 40 && s.whiteSpace !== 'pre') {
+    if (ownText && !e.children.length && e.textContent.trim().length <= 40 && s.whiteSpace !== 'pre' && s.webkitLineClamp !== '2') {
       const range = document.createRange(); range.selectNodeContents(e);
       if (new Set([...range.getClientRects()].map(x => Math.round(x.top))).size > 1) add('wrapped-short-text', label(e));
     }
@@ -104,13 +105,20 @@ function pageChecks(isMobile, screenWidth) {
     const r = e.getBoundingClientRect();
     const radius = parseFloat(s.borderTopLeftRadius);
     const filled = (parse(s.backgroundColor) || [0, 0, 0, 0])[3] > 0 || w.some(x => x > 0);
-    if (filled && r.height >= 16 && r.width > r.height * 1.5 && radius >= r.height / 2 - 1) add('pill', label(e));
+    if (filled && !e.matches('input[type=checkbox], input[type=radio], [role=switch]') && r.height >= 16 && r.width > r.height * 1.5 && radius >= r.height / 2 - 1) add('pill', label(e));
   }
 
   const buttons = [...document.querySelectorAll('button, [role=button], a.btn, input[type=submit], input[type=button]')].filter(visible);
   for (const b of buttons) {
     const h = Math.round(b.getBoundingClientRect().height);
-    if (![32, 40].includes(h)) add('button-height', `${label(b)} ${h}px`);
+    if (!isMobile && ![32, 40].includes(h)) add('button-height', `${label(b)} ${h}px`);
+  }
+  if (isMobile) {
+    const controls = [...buttons, ...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]), select')].filter(visible);
+    for (const c of new Set(controls)) {
+      const h = Math.round(c.getBoundingClientRect().height);
+      if (h < 44) add('touch-target', `${label(c) || c.tagName.toLowerCase()} ${h}px`);
+    }
   }
   const strong = b => {
     const c = parse(getComputedStyle(b).backgroundColor);
@@ -122,7 +130,8 @@ function pageChecks(isMobile, screenWidth) {
   }
 
   for (const h of document.querySelectorAll('h1, h2, h3')) {
-    if (visible(h) && !/GyeonggiTitle/i.test(getComputedStyle(h).fontFamily)) add('title-font', label(h));
+    const hs = getComputedStyle(h);
+    if (visible(h) && parseFloat(hs.fontSize) >= 20 && !/GyeonggiTitle/i.test(hs.fontFamily)) add('title-font', label(h));
   }
 
   const emoji = (document.body.innerText.match(/\p{Extended_Pictographic}/gu) || []).filter(c => !'©®™'.includes(c));

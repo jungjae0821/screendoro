@@ -35,7 +35,6 @@ ButtonStyle buttonStyle(Color bg, Color fg, Color hoverBg, {Color? border}) {
     iconSize: const WidgetStatePropertyAll(20),
     elevation: const WidgetStatePropertyAll(0),
     overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     backgroundColor: WidgetStateProperty.resolveWith((st) =>
         st.contains(WidgetState.disabled) ? off(bg) : st.contains(WidgetState.hovered) ? hoverBg : bg),
     foregroundColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.disabled) ? off(fg) : fg),
@@ -96,7 +95,7 @@ ThemeData buildTheme(Brightness b) {
     textButtonTheme: TextButtonThemeData(style: buttonStyle(Colors.transparent, s.onSurface, hover)),
     iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
       fixedSize: const Size(40, 40), iconSize: 20, shape: r8, foregroundColor: s.onSurface,
-      hoverColor: hover, tapTargetSize: MaterialTapTargetSize.shrinkWrap)),
+      hoverColor: hover)),
     dividerTheme: DividerThemeData(color: s.outlineVariant, thickness: 1, space: 1),
   );
 }
@@ -113,7 +112,8 @@ ThemeData buildTheme(Brightness b) {
 - 레이아웃: 페이지를 `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`로 감싼다.
 - 버튼(SKILL.md 5절): 주 버튼 `FilledButton`, 보조 `OutlinedButton`, 고스트 `TextButton`, 아이콘만 있는 버튼은 `tooltip`을 준 `IconButton`. 위험: `FilledButton(style: buttonStyle(s.error, s.onError, Color.lerp(s.error, s.onSurface, .12)!))`. 촘촘하게: `style: denseButton` (위험 버튼이면 `denseButton.merge(buttonStyle(...))`). 촘촘한 아이콘 버튼: `IconButton(style: IconButton.styleFrom(fixedSize: const Size(32, 32), iconSize: 16))`. 버튼 줄: `Row(mainAxisAlignment: MainAxisAlignment.end, spacing: Space.sm)`, 주 버튼은 맨 끝. 로딩: `onPressed: null`로 두고 `.icon` 생성자에 `icon: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: <버튼 글자 색>))`.
 - 모바일 앱 바, 메뉴, 검사: `mobile.md`.
-- 유리(글래스, `lib/theme.dart`에 둔다): 불투명도 .8 surface 위에 블러, 고대비 설정에서는 블러 없는 일반 surface.
+- 대화상자와 토스트(SKILL.md 7절): `showDialog`(포커스를 가두고 되돌려 준다). 첫 입력란이나 취소 버튼에 `autofocus: true`. 토스트: `ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: ..., action: SnackBarAction(label: '되돌리기', ...), duration: const Duration(seconds: 5), behavior: SnackBarBehavior.floating))`.
+- 유리(글래스, `lib/theme.dart`에 둔다): 사진, 영상, 지도 위의 작은 컨트롤 하나에만. 불투명도 .8 surface 위에 블러, 고대비 설정에서는 블러 없는 일반 surface.
 
 ```dart
 import 'dart:ui' show ImageFilter;
