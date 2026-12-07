@@ -81,7 +81,7 @@ Korean translations of each file are in `docs/ko/`. They are for people and are 
 ## Checking the skill
 
 - `node skills/screendoro/colors.js check --primary=<#light>/<#dark>` checks the contrast of every color pair in `SKILL.md` with a chosen primary.
-- `evals/` has four fixed screen prompts and a scorer that opens the results in headless Chrome or Edge and counts rule violations, so a rule change can be compared with the previous version. See [evals/README.md](evals/README.md) (Korean).
+- `evals/` has four fixed screen prompts and a scorer that opens the results in headless Chrome or Edge and counts problems any screen can have (broken or hard-to-use parts, inconsistency, AI-template habits, buried main content) without knowing the skill's own rules, so runs with and without the skill compare fairly. See [evals/README.md](evals/README.md) (Korean).
 
 ## Upgrading from 2.x
 

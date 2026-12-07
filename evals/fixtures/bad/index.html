@@ -3,15 +3,37 @@
 <style>
   body { font-family: Inter, sans-serif; margin: 0; background: #fff; color: #222; }
   .hero { background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; padding: 64px; text-align: center; }
-  .pill { border-radius: 999px; padding: 8px 24px; height: 36px; border: 0; background: #6366f1; color: #fff; }
+  .hero h1 { font-size: 44px; margin: 0 0 8px; }
+  .hero p { font-size: 13px; margin: 0 0 24px; }
+  .start { background: #4338ca; color: #fff; border: 0; height: 40px; padding: 0 24px; border-radius: 20px; }
+  .features { display: flex; gap: 16px; margin: 24px 0 0 40px; }
+  .feature { width: 200px; padding: 16px; border: 1px solid #eee; border-radius: 14px; }
+  .feature svg { width: 32px; height: 32px; }
+  .feature h3 { font-size: 19px; margin: 8px 0; }
+  .feature p { font-size: 15px; margin: 0; }
   .muted { color: #bbb; }
-  .card { box-shadow: 0 10px 30px rgba(0,0,0,.15); border-left: 4px solid #6366f1; padding: 16px; margin: 16px; }
   .narrow { width: 40px; }
+  .price { width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: #047857; }
+  .warn { color: #b45309; font-size: 12px; } .err { color: #b91c1c; } .pink { color: #be185d; }
+  form { display: flex; gap: 8px; padding: 16px; }
+  input { height: 40px; border: 1px solid #ccc; border-radius: 6px; font-size: 17px; }
+  input:focus { outline: none; border-color: #bbb; }
+  .b1 { background: #6366f1; color: #fff; border: 0; height: 40px; border-radius: 3px; }
+  .b2 { background: #15803d; color: #fff; border: 0; height: 40px; width: 40px; border-radius: 10px; }
   .wide { width: 600px; height: 8px; }
-  input { height: 40px; }
-  input:focus { outline: 3px solid #a5b4fc; }
+  table { width: 100%; margin-top: 600px; border: 1px solid #eee; border-radius: 5px; }
+  td { padding: 8px; border-bottom: 1px solid #eee; }
 </style>
-<div class="hero"><h1>Welcome to the future 🚀</h1><button class="pill">Get started</button></div>
-<div class="card"><p class="muted">Updated daily</p><div class="narrow">Monthly revenue</div></div>
-<form><input placeholder="Email"><button style="background:#6366f1;color:#fff;border:0;height:40px">Sign up</button><button style="background:#16a34a;color:#fff;border:0;height:40px">Try free</button></form>
+<div class="hero"><h1>Welcome to the future 🚀</h1><p>The smartest way to manage everything you do</p><button class="start">Get started</button></div>
+<div class="features">
+  <div class="feature"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg><h3>Fast</h3><p>Everything loads in the blink of an eye.</p></div>
+  <div class="feature"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg><h3>Secure</h3><p>Your data stays safe with us all the time.</p></div>
+  <div class="feature"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg><h3>Simple</h3><p>No setup needed, start working right away.</p></div>
+</div>
+<div><p class="muted">Updated daily</p><div class="narrow">Monthly revenue</div><div class="price">₩1,234,567</div><span class="warn">Low stock</span> <span class="err">Failed</span> <span class="pink">New</span></div>
+<form><input placeholder="Email"><button class="b1">Sign up</button><button class="b2"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12h14"/></svg></button></form>
 <div class="wide"></div>
+<table>
+  <tr><td>Order 1001</td><td>₩42,000</td></tr><tr><td>Order 1002</td><td>₩18,500</td></tr><tr><td>Order 1003</td><td>₩9,900</td></tr>
+  <tr><td>Order 1004</td><td>₩77,000</td></tr><tr><td>Order 1005</td><td>₩12,000</td></tr><tr><td>Order 1006</td><td>₩31,000</td></tr>
+</table>
