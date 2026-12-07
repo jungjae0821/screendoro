@@ -1,6 +1,6 @@
 {
   "name": "screendoro",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "An agent skill with design rules for building screens on the web and in Flutter",
   "repository": {
     "type": "git",

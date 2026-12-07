@@ -61,7 +61,10 @@ Choosing colors:
 
 ## 3. Rules
 - Title font only for headings ≥20px, weight normal, no synthesis. Everything else: system sans; small headings 600.
-- No subtitle under a title, and no extra note under a title, table, list, card or section (captions, footnotes, "click to…" hints). Put needed context in a column header tooltip or in the content itself. Form help and error text are the only exception.
+- No subtitle under a title, and no extra note under a title, table, list, card or section (captions, footnotes, "click to…" hints). Form help and error text are the only exception. Useful context goes into the content instead:
+  - Counts: on the matching filter or tab ("Live 4"), or in the section heading row, right side, `--text-muted` 14px, one line.
+  - What a column or value means: a tooltip on its header or label.
+  - Data that failed to load or is stale: on the affected items themselves (a muted line or icon in that card or row), never as a box or banner above the list. Only an error that blocks the whole screen gets one inline message there.
 - No double borders.
 - No one-sided colored border or inset shadow.
 - No gradients, centered hero with tag, identical icon-card rows, emoji icons.
@@ -74,6 +77,7 @@ Choosing colors:
 - Items on one row (icon, text, button, input) are centered on the same line. A section heading and its action (link or button) share the text baseline.
 - Repeated items (cards, list rows, fields) use the same width, padding and gap. Cards in a row are the same height; their last line or action sits at the bottom.
 - Short text stays on one line: names, labels, dates, numbers, buttons, menu items, table headers, tags. If it does not fit, cut it with an ellipsis and keep the full text in a tooltip. Titles in lists and cards: max 2 lines, then ellipsis.
+- Never cut dates, times, periods, prices, counts or other numbers with an ellipsis: the cut part is the information. Make room instead (shorter label, its own line, a wider column, a shorter date format such as `12.01–01.07`). A period may break into two lines only between its start and end.
 - No text column narrower than 20 characters. A side column on desktop is at least 320px; if its text still breaks into a tall strip, widen it or move the content below.
 - Label and value pairs: one fixed-width label column, values start on the same left line.
 - Desktop: check at 1280px wide.
@@ -90,6 +94,7 @@ Choosing colors:
 - Width fits the text. Buttons in one row share a height and sit 8 apart.
 - Groups: the primary is last (right end), cancel or secondary before it. Form and dialog actions sit at the bottom right.
 - Loading: the button is disabled, a 16px spinner replaces its icon (or comes before the text), the text and width stay.
+- A whole card or row that opens something is not one of the four kinds: style it as a card (section 4), make the entire card the link or button, and do not apply button sizes to it.
 - Going somewhere is a link, doing something is a button. Links in text: `--primary`, underline on hover.
 - No outline-only primary.
 

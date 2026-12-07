@@ -26,7 +26,7 @@ const VIEWS = [
 const CHECKS = {
   'contrast': 'text below 4.5:1 (3:1 for large text)',
   'wrapped-short-text': 'short text broken over several lines',
-  'button-height': 'buttons not 32 or 40px high (desktop)',
+  'button-height': 'buttons not 32 or 40px high, clickable cards excluded (desktop)',
   'touch-target': 'buttons, inputs and selects under 44px high (375px)',
   'two-strong-buttons': 'form or dialog with more than one filled colored button',
   'pill': 'pill-shaped controls',
@@ -109,9 +109,11 @@ function pageChecks(isMobile, screenWidth) {
   }
 
   const buttons = [...document.querySelectorAll('button, [role=button], a.btn, input[type=submit], input[type=button]')].filter(visible);
+  // A whole clickable card (image, heading or paragraph inside, or taller than any button kind) is not a button; skip its height.
+  const isCard = b => b.getBoundingClientRect().height >= 64 || b.querySelector('img, picture, video, h1, h2, h3, h4, h5, h6, p, ul, ol');
   for (const b of buttons) {
     const h = Math.round(b.getBoundingClientRect().height);
-    if (!isMobile && ![32, 40].includes(h)) add('button-height', `${label(b)} ${h}px`);
+    if (!isMobile && !isCard(b) && ![32, 40].includes(h)) add('button-height', `${label(b)} ${h}px`);
   }
   if (isMobile) {
     const controls = [...buttons, ...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]), select')].filter(visible);

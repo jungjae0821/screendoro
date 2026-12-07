@@ -47,7 +47,7 @@ node evals/score.mjs --self-test
 |---|---|
 | `contrast` | 대비가 4.5:1(큰 글자는 3:1)보다 낮은 글자 |
 | `wrapped-short-text` | 여러 줄로 꺾인 40자 이하의 짧은 글자(2줄 제한 제목은 제외) |
-| `button-height` | 높이가 32나 40px이 아닌 버튼(데스크톱) |
+| `button-height` | 높이가 32나 40px이 아닌 버튼(데스크톱). 이미지·제목·문단이 들었거나 64px 이상인 누를 수 있는 카드는 제외 |
 | `touch-target` | 375px에서 높이가 44px보다 낮은 버튼, 입력란, 선택 상자 |
 | `two-strong-buttons` | 채운 색 버튼이 둘 이상인 폼이나 대화상자 |
 | `pill` | 알약 모양 컨트롤(체크박스·스위치는 제외) |
