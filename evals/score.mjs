@@ -35,7 +35,7 @@ const GROUPS = {
     checks: {
       'contrast': 'text below 4.5:1 (3:1 for large text)',
       'wrapped-short-text': 'short text (labels, buttons, names) broken over several lines',
-      'cut-number': 'a number, price or date cut off with an ellipsis',
+      'cut-number': 'a number, price or date cut off with an ellipsis (not a title that only contains a number)',
       'page-overflow': 'sideways page scroll at 375px',
       'touch-target': 'buttons, inputs and selects under 44px high at 375px',
       'no-label': 'input without a label, or icon button without a name',
@@ -55,7 +55,7 @@ const GROUPS = {
   template: {
     title: 'AI-template habits',
     checks: {
-      'subtitle': 'small caption line right under an h1 or h2',
+      'subtitle': 'small caption line right under an h1 or h2 (not the same name in another script)',
       'icon-card-row': 'row of 3+ same-size cards, each icon + title + description',
       'centered-hero': 'large centered h1 at the top of the page',
       'gradient': 'gradient backgrounds',
@@ -140,7 +140,12 @@ function pageChecks(isMobile, screenWidth, isDark) {
       if (new Set([...range.getClientRects()].map(x => Math.round(x.top))).size > 1) add('wrapped-short-text', label(e));
     }
 
-    if (s.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1 && /\d/.test(e.textContent)) add('cut-number', label(e));
+    // Only text that is mostly a number, price or date: "₩12,000", "2026-12-07", "Dec 7, 2026". A title that only
+    // contains a number ("STARTING GATE 01") is a cut title, not a cut number.
+    if (s.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1) {
+      const t = e.textContent, digits = (t.match(/\d/g) || []).length, letters = (t.match(/\p{L}/gu) || []).length;
+      if (digits && letters <= digits) add('cut-number', label(e));
+    }
 
     if (/gradient\(/.test(s.backgroundImage)) add('gradient', label(e) || e.tagName);
   }
@@ -179,6 +184,9 @@ function pageChecks(isMobile, screenWidth, isDark) {
     const next = h.nextElementSibling;
     if (!next || !visible(next) || next.matches('button, a, input, select, textarea, label, nav, header, footer, aside, [role=button]') || next.querySelector('input, button, select, textarea, table, ul, ol, a')) continue;
     const t = next.textContent.trim(), ns = getComputedStyle(next);
+    // The same name in another script ("Special Week" over "スペシャルウィーク") is a reading, not a caption.
+    const cjk = x => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(x);
+    if (cjk(h.textContent) !== cjk(t) && t.length <= 60 && !/[.!?。！？]$/.test(t)) continue;
     if (t.length >= 8 && t.length <= 160 && parseFloat(ns.fontSize) < parseFloat(getComputedStyle(h).fontSize) && parseFloat(ns.fontSize) <= 18 &&
         box(next).top - box(h).bottom <= 40) add('subtitle', label(next));
   }
