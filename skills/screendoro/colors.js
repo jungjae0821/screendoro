@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // screendoro color tool. No dependencies.
-//   node colors.js check [--<token>=<#light>/<#dark> ...]
-//                                        check every token pair in SKILL.md, with any values you changed
+//   node colors.js check --primary=<#light>/<#dark> [--<token>=<#light>/<#dark> ...]
+//                                        check every token pair in SKILL.md with the chosen primary
+//                                        (and --on-primary, --primary-hover, --accent, --on-accent if set)
 //   node colors.js brand <#hex> [--accent <#hex>] [--plain]
 //                                        derive --primary (and --accent) for light and dark from a brand color,
 //                                        tint the neutrals (bg, surface, border, hover, muted text) toward its hue
-//                                        unless --plain, then check every pair with those values
+//                                        unless --plain, keep danger and warning apart from the primary,
+//                                        then check every pair with those values
 'use strict';
 
 const fs = require('fs');
@@ -58,21 +60,53 @@ const PAIRS = [
   ['--danger', '--bg', 4.5, 'error text'], ['--danger', '--surface', 4.5, 'error text'],
   ['--on-danger', '--danger', 4.5, 'danger button'], ['--on-danger', 'danger-hover', 4.5, 'danger button hover'],
   ['--warning', '--bg', 4.5, 'warning text'], ['--warning', '--surface', 4.5, 'warning text'],
+  ['--success', '--bg', 4.5, 'success text'], ['--success', '--surface', 4.5, 'success text'],
   ['--border-strong', '--bg', 3, 'input border'], ['--border-strong', '--surface', 3, 'input border'],
 ];
+
+// Status colors must not look like the primary. When the hues are close (both saturated, under
+// HUE_GAP degrees apart), danger and warning need a lightness gap (ratio >= SEPARATION); the accent
+// has no such way out, since its job is to stand out from the primary.
+const HUE_GAP = 30, SEPARATION = 1.5;
+function closeHue(a, b) {
+  const [ha, sa] = toHsl(a), [hb, sb] = toHsl(b);
+  if (sa < 0.25 || sb < 0.25) return false;
+  const d = Math.abs(ha - hb) % 360;
+  return Math.min(d, 360 - d) < HUE_GAP;
+}
+const STATUS = ['--danger', '--warning'];
+const apart = (k, c, primary) => !closeHue(c, primary) || ratio(c, primary) >= SEPARATION;
+
+// The primary and accent have no default. Fill what follows from a chosen primary.
+function complete(t, darkMode) {
+  if (!t['--on-primary']) t['--on-primary'] = darkMode ? NEAR_BLACK : WHITE;
+  if (!t['--primary-hover']) t['--primary-hover'] = mix(t['--primary'], darkMode ? WHITE : '#000000', 0.15);
+  if (t['--accent'] && !t['--on-accent']) t['--on-accent'] = darkMode ? NEAR_BLACK : WHITE;
+}
 
 function check(sets) {
   let failed = 0;
   for (const [mode, t] of Object.entries(sets)) {
+    complete(t, mode === 'dark');
     const val = k => (k === 'danger-hover' ? mix(t['--danger'], t['--text'], 0.12) : t[k]);
     for (const [fg, bg, min, what] of PAIRS) {
+      if (!val(fg) || !val(bg)) continue; // no accent chosen
       const r = ratio(val(fg), val(bg));
       const ok = r >= min;
       if (!ok) failed++;
       console.log(`${ok ? 'ok  ' : 'FAIL'} ${mode.padEnd(5)} ${fg.padEnd(15)} on ${bg.padEnd(15)} ${r.toFixed(2).padStart(5)} (min ${min})  ${what}`);
     }
+    for (const k of STATUS) {
+      if (apart(k, t[k], t['--primary'])) continue;
+      failed++;
+      console.log(`FAIL ${mode.padEnd(5)} ${k.padEnd(15)} looks like --primary (same hue, ratio ${ratio(t[k], t['--primary']).toFixed(2)}, needs ${SEPARATION})`);
+    }
+    if (t['--accent'] && closeHue(t['--accent'], t['--primary'])) {
+      failed++;
+      console.log(`FAIL ${mode.padEnd(5)} ${"--accent".padEnd(15)} is within ${HUE_GAP} degrees of hue of --primary`);
+    }
   }
-  console.log(failed ? `\n${failed} pair(s) below the minimum.` : '\nAll pairs pass.');
+  console.log(failed ? `\n${failed} check(s) failed.` : '\nAll pairs pass.');
   return failed;
 }
 
@@ -123,6 +157,22 @@ function derive(brand, t, darkMode, kind) {
   return out;
 }
 
+// Move a status color lighter or darker, away from the primary, until it looks different
+// and still passes its own pairs. Tries the direction that raises contrast first.
+function separate(k, t, darkMode) {
+  const own = PAIRS.filter(([fg, bg]) => fg === k || bg === k || bg === 'danger-hover' && k === '--danger');
+  const passes = c => {
+    const v = { ...t, [k]: c, 'danger-hover': mix(c, t['--text'], 0.12) };
+    return own.every(([fg, bg, min]) => ratio(fg === k ? c : v[fg], bg === k ? c : v[bg]) >= min);
+  };
+  const tests = [c => ratio(c, t['--primary']) >= SEPARATION, passes];
+  for (const toward of darkMode ? [WHITE, '#000000'] : ['#000000', WHITE]) {
+    const c = fit(t[k], toward, tests);
+    if (c) return c;
+  }
+  return null;
+}
+
 function brand(args) {
   const isHex = v => /^#?[0-9A-Fa-f]{6}$/.test(v || '');
   const norm = v => ('#' + v.replace('#', '')).toUpperCase();
@@ -136,21 +186,33 @@ function brand(args) {
   }
   const { light, dark } = readTokens();
   const before = { light: { ...light }, dark: { ...dark } };
+  const notes = new Set();
   for (const [mode, t] of [['light', light], ['dark', dark]]) {
     const n = plain ? {} : tint(norm(primary), t, mode === 'dark');
     if (!n) { console.error(`No passing ${mode} neutrals can be made from this color; try --plain.`); return 1; }
     Object.assign(t, n);
     const p = derive(norm(primary), t, mode === 'dark', 'primary');
+    if (!p) { console.error(`No passing ${mode} value can be made from this color.`); return 1; }
+    Object.assign(t, p);
     const a = accent ? derive(norm(accent), t, mode === 'dark', 'accent') : {};
-    if (!p || !a) { console.error(`No passing ${mode} value can be made from this color.`); return 1; }
-    Object.assign(t, p, a);
+    if (!a) { console.error(`No passing ${mode} accent can be made from this color.`); return 1; }
+    Object.assign(t, a);
+    for (const k of STATUS) {
+      if (apart(k, t[k], t['--primary'])) continue;
+      const c = separate(k, t, mode === 'dark');
+      if (!c) { console.error(`No ${mode} ${k} can be kept apart from this primary.`); return 1; }
+      t[k] = c;
+      notes.add(`${k}: its hue is close to this primary, so its lightness was moved until the two look different. Keep the icon or words on every status too.`);
+    }
   }
   const keys = Object.keys(light).filter(k => light[k] !== before.light[k] || dark[k] !== before.dark[k]
     || k.includes('primary') || (accent && k.includes('accent')));
-  console.log('Use these in place of the SKILL.md values (web :root and dark block, Flutter theme.dart).');
-  console.log('Every token not listed keeps its SKILL.md value.\n');
+  console.log('Use these values (web :root and dark block, Flutter theme.dart): the chosen ones, and in place of the SKILL.md values for the rest.');
+  console.log(`Every token not listed keeps its SKILL.md value.${accent ? '' : ' No accent: leave the accent tokens out.'}\n`);
   for (const k of keys) console.log(`${k.padEnd(16)} light ${light[k]}  dark ${dark[k]}`);
   console.log('');
+  for (const n of notes) console.log(n);
+  if (notes.size) console.log('');
   return check({ light, dark }) ? 1 : 0;
 }
 
@@ -159,14 +221,15 @@ if (cmd === 'check') {
   const sets = readTokens();
   for (const a of rest) {
     const m = a.match(/^(--[\w-]+)=(#?[0-9A-Fa-f]{6})\/(#?[0-9A-Fa-f]{6})$/);
-    if (!m || !(m[1] in sets.light)) { console.error(`Bad override: ${a} (use --token=#light/#dark)`); process.exit(2); }
+    if (!m || !(m[1] in sets.light || ['--primary', '--primary-hover', '--on-primary', '--accent', '--on-accent'].includes(m[1]))) { console.error(`Bad override: ${a} (use --token=#light/#dark)`); process.exit(2); }
     sets.light[m[1]] = ('#' + m[2].replace('#', '')).toUpperCase();
     sets.dark[m[1]] = ('#' + m[3].replace('#', '')).toUpperCase();
   }
+  if (!sets.light['--primary']) { console.error('There is no default primary. Pass --primary=<#light>/<#dark>, or run: node colors.js brand <#hex>'); process.exit(2); }
   process.exit(check(sets) ? 1 : 0);
 }
 else if (cmd === 'brand') process.exit(brand(rest));
 else {
-  console.log('Usage:\n  node colors.js check [--<token>=<#light>/<#dark> ...]\n  node colors.js brand <#RRGGBB> [--accent <#RRGGBB>] [--plain]');
+  console.log('Usage:\n  node colors.js check --primary=<#light>/<#dark> [--<token>=<#light>/<#dark> ...]\n  node colors.js brand <#RRGGBB> [--accent <#RRGGBB>] [--plain]');
   process.exit(cmd ? 2 : 0);
 }

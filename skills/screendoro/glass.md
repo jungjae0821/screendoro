@@ -1,9 +1,9 @@
 # screendoro: glass
 
-Read only when a small control layer floats over a photo, video or map (map buttons, a player bar, a caption chip on a photo). Not for panels, lists, cards, top bars or repeated items: those use `--surface`. One glass layer per screen. Text on glass uses `--text`.
+Only for one small control layer over a photo, video or map (map buttons, player bar, caption chip). Panels, lists, cards and top bars use `--surface`. Text on glass is `--text`.
 
 ## Web
-Add this after the CSS in `web.md`. It follows the tokens, so brand colors and dark mode carry over.
+Add after the CSS in `web.md`:
 
 ```css
 :root {
@@ -20,7 +20,7 @@ Add this after the CSS in `web.md`. It follows the tokens, so brand colors and d
 ```
 
 ## Flutter
-Put this in `lib/theme.dart`. Blur over surface at .8, plain surface under high contrast.
+Add to `lib/theme.dart`:
 
 ```dart
 import 'dart:ui' show ImageFilter;
@@ -45,4 +45,4 @@ Widget glass(BuildContext context, Widget child) {
 ```
 
 ## Check
-Only one element uses glass, it sits over a photo, video or map, and its text passes 4.5:1 against the lightest and darkest part of what is under it; if not, raise the background opacity.
+One glass element, over a photo, video or map, with text ≥4.5:1 against the lightest and darkest part beneath; otherwise raise its opacity.

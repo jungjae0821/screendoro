@@ -1,22 +1,21 @@
 # screendoro: mobile
 
-Read for any screen that can be narrower than 640px. These rules apply below 640px; `SKILL.md` still applies.
+Applies below 640px, on top of `SKILL.md`.
 
 ## Rules
-- Touch size: every button, icon-only button, input and select is 44px high (icon-only 44 square), dense ones too. Tappable rows and menu items are at least 48px high.
-- Top bar: 56px high, page or product title centered. Left: the menu button (if any). Right: one action or an empty slot of the same width, so the title stays centered.
-- Menu with 5 or more items: a 44px menu button (icon plus `aria-label`) at the left of the top bar opens a full-width panel under the bar; links one per row, 48px high. Close it on link click, Escape and the button.
-- Menu with 4 items or fewer: a bottom bar floating over the content instead, icon above a 12px label, current item in `--primary`. It is translucent (`--surface` at 92% opacity, no blur, so it costs no GPU) so content stays visible behind it, has a 1px `--border`, radius 12 and `--shadow-float`, sits above the safe area, and the page gets bottom padding equal to its height so nothing ends up under it.
-- Never hide menu items off-screen behind a sideways scroll.
-- Form and dialog actions: full width, stacked, primary on top.
-- Other button groups stay on one line and scroll sideways; each button keeps its text on one line.
-- Filters above a list take one row at most, even with several groups: put every group in the same sideways-scrolling row with an 8px gap and a 1px `--border` divider between groups. With more than 8 options in all, show one "Filter" button (with the active count, "Filter 2") that opens a full-height sheet instead. The list must start in the top third of the screen.
-- Image beside text: if the text column would be narrower than 20 characters, put the image above the text.
-- Side-by-side blocks (two columns, previous/next) stack into one column. Label and value pairs use a narrower label column.
+- Touch: buttons, icon buttons, inputs and selects are 44px high (icon-only 44 square), dense ones too. Tappable rows and menu items ≥48px.
+- Top bar: 56px, title centered. Left: the menu button, if any. Right: one action or an empty slot of the same width.
+- 5+ menu items: a 44px menu button at the left of the top bar opens a full-width panel under it, one 48px link per row. It closes on link click, Escape and the button.
+- 4 items or fewer: a floating bottom bar instead. Icon above a 12px label, current item `--primary`, `--surface` at 92% (no blur), 1px `--border`, radius 12, `--shadow-float`, above the safe area. The page gets bottom padding of its height.
+- Never hide menu items behind a sideways scroll.
+- Form and dialog actions: full width, stacked, primary on top. Other button groups stay on one line and scroll sideways.
+- Filters above a list: one sideways-scrolling row, groups split by an 8px gap and a 1px `--border` divider. Over 8 options: one "Filter" button with the active count ("Filter 2") opening a full-height sheet. The list starts in the top third of the screen.
+- Image beside text: if the text column would be under 20 characters, put the image above.
+- Side-by-side blocks stack into one column; label columns get narrower.
 - No sideways page scroll.
 
 ## Web
-Add this after the CSS in `web.md` (it uses the same tokens and `.icon-btn`):
+Add after the CSS in `web.md`:
 
 ```css
 .topbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 56px; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
@@ -38,16 +37,16 @@ body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
 ```
 
-- Menu: `.topbar` with `.icon-btn` (Lucide `menu` / `x`, `aria-expanded`, `aria-controls`) opening `.menu-panel`; or `.tabbar` for 4 items or fewer. Show these only under 640px; desktop keeps its own menu.
-- Button groups: `display: flex; overflow-x: auto; max-width: 100%`, children `flex: none; white-space: nowrap`.
+- Menu: `.topbar` with an `.icon-btn` (Lucide `menu` / `x`, `aria-expanded`, `aria-controls`) opening `.menu-panel`, or `.tabbar`. Only under 640px; desktop keeps its own menu.
+- Sideways rows: `display: flex; overflow-x: auto; max-width: 100%`, children `flex: none; white-space: nowrap`.
 
 ## Flutter
 - `AppBar(centerTitle: true)`.
-- 5 or more menu items: `leading` menu `IconButton` opening a `NavigationDrawer` with `selectedIndex` set to the current page; its selected look comes from `navigationDrawerTheme` in `flutter.md`. No bar or border on one side.
-- 4 or fewer: `NavigationBar` with `Scaffold(extendBody: true)` and `backgroundColor: colorScheme.surface.withValues(alpha: .92)`, and list bottom padding `MediaQuery.paddingOf(context).bottom + 80`.
-- Touch size: buttons, icon buttons and fields are 44 high (`minimumSize: Size(0, 44)`, `IconButton` `fixedSize: Size(44, 44)`, field `contentPadding` vertical 12); do not set `tapTargetSize: shrinkWrap`, so phones keep the default 48 tap area.
-- Form and dialog actions: a `Column` of full-width buttons (`minimumSize: Size.fromHeight(44)`), primary first.
+- 5+ items: a `leading` menu `IconButton` opening a `NavigationDrawer` with `selectedIndex` (look from `navigationDrawerTheme`).
+- 4 or fewer: `NavigationBar`, `Scaffold(extendBody: true)`, `backgroundColor: colorScheme.surface.withValues(alpha: .92)`, list bottom padding `MediaQuery.paddingOf(context).bottom + 80`.
+- Touch: `minimumSize: Size(0, 44)`, `IconButton` `fixedSize: Size(44, 44)`, field `contentPadding` vertical 12. Keep the default `tapTargetSize`.
+- Form and dialog actions: a `Column` of buttons with `minimumSize: Size.fromHeight(44)`, primary first.
 - Filter chips in a horizontal `SingleChildScrollView`.
 
 ## Check
-At 375px wide (Flutter: a phone emulator or `MediaQuery` override), every menu item is reachable and nothing is hidden under the bottom bar. Web: `document.documentElement.scrollWidth === innerWidth` is true and the wrap check in `web.md` returns nothing. Flutter: no overflow warnings.
+At 375px (Flutter: phone emulator or `MediaQuery` override): every menu item is reachable and nothing hides under the bottom bar. Web: `document.documentElement.scrollWidth === innerWidth` and the wrap check in `web.md` returns nothing. Flutter: no overflow warnings.
