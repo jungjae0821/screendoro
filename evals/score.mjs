@@ -1,9 +1,16 @@
 #!/usr/bin/env node
-// Score screendoro eval pages with a headless Chrome or Edge. No npm dependencies (Node 22+).
+// Score eval pages with a headless Chrome or Edge. No npm dependencies (Node 22+).
 //
-//   node evals/score.mjs <run-dir>                      score every <run-dir>/<case>/index.html
-//   node evals/score.mjs <run-dir> --compare <run-dir>  score both and print them side by side
-//   node evals/score.mjs --self-test                    check the scorer against evals/fixtures
+//   node evals/score.mjs <runs>                     score every <run>/<case>/index.html
+//   node evals/score.mjs <runs> --compare <runs>    score both sides and print them side by side
+//   node evals/score.mjs --self-test                check the scorer against evals/fixtures
+//
+// <runs> is a run folder (evals/runs/v4.2.1) or the shared name of several (v4.2.1-1, v4.2.1-2, ...);
+// with several, each case shows the mean and range.
+//
+// The checks do not know screendoro's rules or values. They look for what makes any screen worse:
+// broken or unreadable parts, inconsistency, AI-template habits and a buried main content. A run that
+// only copies the skill's values gets no credit for it.
 //
 // Set SCREENDORO_BROWSER to a Chrome or Edge executable if it is not found.
 
@@ -22,29 +29,56 @@ const VIEWS = [
   { name: 'mobile-light', width: 375, height: 812, scheme: 'light', mobile: true },
 ];
 
-// Rule checks. Each returns a list of hits (short strings) for one view.
-const CHECKS = {
-  'contrast': 'text below 4.5:1 (3:1 for large text)',
-  'wrapped-short-text': 'short text broken over several lines',
-  'button-height': 'buttons not 32 or 40px high, clickable cards excluded (desktop)',
-  'touch-target': 'buttons, inputs and selects under 44px high (375px)',
-  'two-strong-buttons': 'form or dialog with more than one filled colored button',
-  'pill': 'pill-shaped controls',
-  'gradient': 'gradient backgrounds',
-  'side-stripe': 'one-sided colored border',
-  'static-shadow': 'shadow on something that does not float',
-  'input-focus-ring': 'outline or ring on a focused text input',
-  'title-font': 'h1-h3 of 20px or more not in the title font',
-  'emoji': 'emoji in the page',
-  'page-overflow': 'sideways page scroll (mobile)',
+const GROUPS = {
+  broken: {
+    title: 'Broken or hard to use',
+    checks: {
+      'contrast': 'text below 4.5:1 (3:1 for large text)',
+      'wrapped-short-text': 'short text (labels, buttons, names) broken over several lines',
+      'cut-number': 'a number, price or date cut off with an ellipsis',
+      'page-overflow': 'sideways page scroll at 375px',
+      'touch-target': 'buttons, inputs and selects under 44px high at 375px',
+      'no-label': 'input without a label, or icon button without a name',
+      'weak-focus': 'focused text input that barely changes (no outline, ring or thicker border; border color alone under 3:1)',
+    },
+  },
+  consistency: {
+    title: 'Inconsistent',
+    checks: {
+      'font-sizes': 'more than 6 text sizes',
+      'hues': 'more than 5 color hues in text and fills',
+      'radii': 'more than 4 corner radii',
+      'ragged-edges': 'full-width blocks around the page title start at different left edges',
+      'competing-actions': 'form or dialog with more than one filled colored button',
+    },
+  },
+  template: {
+    title: 'AI-template habits',
+    checks: {
+      'subtitle': 'small caption line right under an h1 or h2',
+      'icon-card-row': 'row of 3+ same-size cards, each icon + title + description',
+      'centered-hero': 'large centered h1 at the top of the page',
+      'gradient': 'gradient backgrounds',
+      'emoji': 'emoji in the page',
+    },
+  },
+  focus: {
+    title: 'Main content buried',
+    checks: {
+      'main-below-fold': 'the largest table, list, form or card grid starts in the bottom quarter of the first screen or lower',
+    },
+  },
 };
+const CHECKS = Object.fromEntries(Object.values(GROUPS).flatMap(g => Object.entries(g.checks)));
+const groupOf = k => Object.keys(GROUPS).find(g => k in GROUPS[g].checks);
 
 // Runs inside the page. Must be self-contained.
-function pageChecks(isMobile, screenWidth) {
+function pageChecks(isMobile, screenWidth, isDark) {
   const out = {};
   const add = (k, v) => { (out[k] ||= []).push(v); };
   const label = e => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 40);
   const visible = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const box = e => e.getBoundingClientRect();
 
   function parse(c) {
     let m = c.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/);
@@ -56,6 +90,12 @@ function pageChecks(isMobile, screenWidth) {
   const over = (top, bottom) => { const a = top[3]; return [0, 1, 2].map(i => top[i] * a + bottom[i] * (1 - a)).concat(1); };
   const lum = c => { const [r, g, b] = c.slice(0, 3).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const saturated = c => c && c[3] > 0.5 && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 40;
+  function hue([r, g, b]) {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  }
   function background(e) {
     const layers = [];
     for (let n = e; n; n = n.parentElement) {
@@ -70,6 +110,8 @@ function pageChecks(isMobile, screenWidth) {
     (() => { for (let n = e; n; n = n.parentElement) if (+getComputedStyle(n).opacity < 1) return true; return false; })();
 
   const all = [...document.body.querySelectorAll('*')].filter(e => !['SCRIPT', 'STYLE', 'TEMPLATE', 'SVG'].includes(e.tagName.toUpperCase()) && !e.closest('svg'));
+  const sizes = new Set(), hues = new Set(), radii = new Set();
+  const consistency = !isMobile && !isDark; // measured once, on the light desktop view
 
   for (const e of all) {
     if (!visible(e)) continue;
@@ -84,6 +126,13 @@ function pageChecks(isMobile, screenWidth) {
         const r = ratio(over(fg, bg), bg);
         if (r < min) add('contrast', `${label(e)} ${r.toFixed(2)}`);
       }
+      if (consistency) { sizes.add(Math.round(parseFloat(s.fontSize))); if (saturated(fg)) hues.add(Math.floor(hue(fg) / 30)); }
+    }
+    if (consistency) {
+      const bgc = parse(s.backgroundColor);
+      if (saturated(bgc)) hues.add(Math.floor(hue(bgc) / 30));
+      const rad = parseFloat(s.borderTopLeftRadius), r = box(e);
+      if (rad > 0 && rad < Math.min(r.width, r.height) / 2 - 1) radii.add(Math.round(rad));
     }
 
     if (ownText && !e.children.length && e.textContent.trim().length <= 40 && s.whiteSpace !== 'pre' && s.webkitLineClamp !== '2') {
@@ -91,66 +140,111 @@ function pageChecks(isMobile, screenWidth) {
       if (new Set([...range.getClientRects()].map(x => Math.round(x.top))).size > 1) add('wrapped-short-text', label(e));
     }
 
+    if (s.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1 && /\d/.test(e.textContent)) add('cut-number', label(e));
+
     if (/gradient\(/.test(s.backgroundImage)) add('gradient', label(e) || e.tagName);
-
-    const w = ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(s[`border${side}Width`]) * (s[`border${side}Style`] === 'none' ? 0 : 1));
-    const thick = w.filter(x => x >= 2).length, none = w.filter(x => x === 0).length;
-    if (thick === 1 && none === 3 && !['HR', 'TH', 'TD'].includes(e.tagName)) add('side-stripe', label(e));
-
-    if (s.boxShadow !== 'none' && !['fixed', 'sticky', 'absolute'].includes(s.position) &&
-        !e.matches('dialog, [role=dialog], [role=menu], [role=listbox], [popover]') && !/inset/.test(s.boxShadow) &&
-        !e.matches(':focus')) add('static-shadow', label(e));
-    if (/inset/.test(s.boxShadow)) add('side-stripe', `${label(e)} (inset shadow)`);
-
-    const r = e.getBoundingClientRect();
-    const radius = parseFloat(s.borderTopLeftRadius);
-    const filled = (parse(s.backgroundColor) || [0, 0, 0, 0])[3] > 0 || w.some(x => x > 0);
-    if (filled && !e.matches('input[type=checkbox], input[type=radio], [role=switch]') && r.height >= 16 && r.width > r.height * 1.5 && radius >= r.height / 2 - 1) add('pill', label(e));
   }
 
+  if (consistency) {
+    if (sizes.size > 6) add('font-sizes', `${sizes.size} sizes: ${[...sizes].sort((a, b) => a - b).join(' ')}`);
+    if (hues.size > 5) add('hues', `${hues.size} hues`);
+    if (radii.size > 4) add('radii', `${radii.size} radii: ${[...radii].sort((a, b) => a - b).join(' ')}`);
+  }
+
+  // Buttons and touch size.
   const buttons = [...document.querySelectorAll('button, [role=button], a.btn, input[type=submit], input[type=button]')].filter(visible);
-  // A whole clickable card (image, heading or paragraph inside, or taller than any button kind) is not a button; skip its height.
-  const isCard = b => b.getBoundingClientRect().height >= 64 || b.querySelector('img, picture, video, h1, h2, h3, h4, h5, h6, p, ul, ol');
-  for (const b of buttons) {
-    const h = Math.round(b.getBoundingClientRect().height);
-    if (!isMobile && !isCard(b) && ![32, 40].includes(h)) add('button-height', `${label(b)} ${h}px`);
-  }
   if (isMobile) {
     const controls = [...buttons, ...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]), select')].filter(visible);
     for (const c of new Set(controls)) {
-      const h = Math.round(c.getBoundingClientRect().height);
+      const h = Math.round(box(c).height);
       if (h < 44) add('touch-target', `${label(c) || c.tagName.toLowerCase()} ${h}px`);
     }
   }
-  const strong = b => {
-    const c = parse(getComputedStyle(b).backgroundColor);
-    return c && c[3] > 0.5 && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 40;
-  };
-  for (const box of document.querySelectorAll('form, dialog, [role=dialog]')) {
-    const n = [...box.querySelectorAll('button, a.btn, input[type=submit]')].filter(b => visible(b) && strong(b)).length;
-    if (n > 1) add('two-strong-buttons', `${box.id || box.tagName.toLowerCase()} has ${n}`);
+  for (const f of document.querySelectorAll('form, dialog, [role=dialog]')) {
+    const n = [...f.querySelectorAll('button, a.btn, input[type=submit]')].filter(b => visible(b) && saturated(parse(getComputedStyle(b).backgroundColor))).length;
+    if (n > 1) add('competing-actions', `${f.id || f.tagName.toLowerCase()} has ${n}`);
   }
 
-  for (const h of document.querySelectorAll('h1, h2, h3')) {
-    const hs = getComputedStyle(h);
-    if (visible(h) && parseFloat(hs.fontSize) >= 20 && !/GyeonggiTitle/i.test(hs.fontFamily)) add('title-font', label(h));
+  // Names for inputs and icon buttons.
+  const named = e => e.getAttribute('aria-label')?.trim() || e.getAttribute('aria-labelledby') || e.getAttribute('title')?.trim() ||
+    e.closest('label') || (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`));
+  for (const i of document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea')) {
+    if (visible(i) && !named(i)) add('no-label', `${i.tagName.toLowerCase()} ${i.getAttribute('placeholder') || i.name || ''}`.trim());
   }
+  for (const b of buttons) if (!b.textContent.trim() && !b.value && !named(b) && !b.querySelector('img[alt]:not([alt=""])')) add('no-label', 'icon button');
 
+  // Template habits.
+  for (const h of document.querySelectorAll('h1, h2')) {
+    if (!visible(h) || h.closest('form, dialog, [role=dialog], table')) continue;
+    const next = h.nextElementSibling;
+    if (!next || !visible(next) || next.matches('button, a, input, select, textarea, label, nav, header, footer, aside, [role=button]') || next.querySelector('input, button, select, textarea, table, ul, ol, a')) continue;
+    const t = next.textContent.trim(), ns = getComputedStyle(next);
+    if (t.length >= 8 && t.length <= 160 && parseFloat(ns.fontSize) < parseFloat(getComputedStyle(h).fontSize) && parseFloat(ns.fontSize) <= 18 &&
+        box(next).top - box(h).bottom <= 40) add('subtitle', label(next));
+  }
+  for (const row of all) {
+    const kids = [...row.children].filter(visible);
+    if (kids.length < 3) continue;
+    const r0 = box(kids[0]);
+    const same = kids.every(k => Math.abs(box(k).width - r0.width) <= 4 && Math.abs(box(k).top - r0.top) <= 4);
+    const cardLike = k => k.querySelector('svg, img, i, [class*=icon]') && k.querySelector('h2, h3, h4, h5, strong, b') &&
+      [...k.querySelectorAll('p, span, div')].some(p => !p.children.length && p.textContent.trim().length > 20);
+    if (same && r0.width >= 120 && kids.every(cardLike)) add('icon-card-row', `${kids.length} cards: ${label(kids[0])}`);
+  }
+  const h1 = [...document.querySelectorAll('h1')].find(visible);
+  if (h1 && !isMobile) {
+    const hs = getComputedStyle(h1), r = box(h1);
+    if (hs.textAlign === 'center' && parseFloat(hs.fontSize) >= 32 && r.top + scrollY < 400 && r.width > innerWidth * 0.5) add('centered-hero', label(h1));
+  }
   const emoji = (document.body.innerText.match(/\p{Extended_Pictographic}/gu) || []).filter(c => !'©®™'.includes(c));
   if (emoji.length) add('emoji', [...new Set(emoji)].join(' '));
+
+  // Alignment: blocks that span most of the title's container should share a left edge.
+  if (h1 && !isMobile) {
+    for (let n = h1.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+      const wide = [...n.children].filter(k => visible(k) && box(k).width >= box(n).width * 0.5 && getComputedStyle(k).position !== 'absolute' && getComputedStyle(k).position !== 'fixed');
+      if (wide.length < 3) continue;
+      const lefts = wide.map(k => Math.round(box(k).left));
+      if (Math.max(...lefts) - Math.min(...lefts) > 4) add('ragged-edges', `${new Set(lefts).size} left edges: ${[...new Set(lefts)].join(' ')}`);
+      break;
+    }
+  }
+
+  // Main content: the largest table, list, form or card grid should show in the first screen.
+  const candidates = [
+    ...document.querySelectorAll('table'),
+    ...[...document.querySelectorAll('ul, ol, [role=list]')].filter(l => l.querySelectorAll(':scope > li, :scope > [role=listitem]').length >= 3),
+    ...[...document.querySelectorAll('form')].filter(f => f.querySelectorAll('input:not([type=hidden]), select, textarea').length >= 2),
+    ...all.filter(g => { const k = [...g.children].filter(visible); return k.length >= 3 && k.every(c => Math.abs(box(c).width - box(k[0]).width) <= 4) && box(k[0]).width >= 120 && box(k[0]).height >= 60; }),
+  ].filter(c => visible(c) && !c.closest('nav, header, footer, aside'));
+  const main = candidates.sort((a, b) => box(b).width * box(b).height - box(a).width * box(a).height)[0];
+  if (main && box(main).top + scrollY > innerHeight * 0.75) add('main-below-fold', `${main.tagName.toLowerCase()} at ${Math.round(box(main).top + scrollY)}px`);
 
   const pageWidth = Math.max(document.documentElement.scrollWidth, innerWidth);
   if (isMobile && pageWidth > screenWidth) add('page-overflow', `${pageWidth}px wide`);
 
-  const input = [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea')].find(visible);
-  if (input) {
-    const before = getComputedStyle(input).boxShadow;
+  // Focus on a text input must be easy to see.
+  const input = [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]), select, textarea')].find(visible);
+  if (input && consistency) {
+    const pick = () => { const s = getComputedStyle(input); return { ow: s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth), sh: s.boxShadow, bw: parseFloat(s.borderTopWidth), bc: s.borderTopColor, bg: s.backgroundColor }; };
+    const before = pick();
     input.focus();
-    const s = getComputedStyle(input);
-    if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) add('input-focus-ring', `${input.tagName.toLowerCase()} outline`);
-    if (s.boxShadow !== before && s.boxShadow !== 'none') add('input-focus-ring', `${input.tagName.toLowerCase()} box-shadow`);
+    const after = pick();
     input.blur();
+    const ring = after.ow > 0 || (after.sh !== before.sh && after.sh !== 'none') || after.bw > before.bw || after.bg !== before.bg;
+    const a = parse(before.bc), b = parse(after.bc);
+    if (!ring && !(a && b && ratio(a, b) >= 3)) add('weak-focus', `${input.tagName.toLowerCase()} ${a && b ? 'border ' + ratio(a, b).toFixed(2) + ':1' : ''}`.trim());
   }
+
+  // Main color: the most common saturated button fill, so runs can be compared for sameness.
+  const fills = {};
+  for (const b of buttons) {
+    const c = parse(getComputedStyle(b).backgroundColor);
+    if (!saturated(c) || c[3] < 0.9) continue;
+    const hex = '#' + c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+    fills[hex] = (fills[hex] || 0) + 1;
+  }
+  out._primary = Object.entries(fills).sort((x, y) => y[1] - x[1])[0]?.[0] || '-';
   return out;
 }
 
@@ -223,7 +317,7 @@ async function scoreFile(port, file) {
       await page.send('Page.navigate', { url: pathToFileURL(file).href });
       await Promise.race([loaded, new Promise(r => setTimeout(r, 15000))]);
       await page.send('Runtime.evaluate', { expression: 'document.fonts.ready.then(() => new Promise(r => setTimeout(r, 300)))', awaitPromise: true });
-      const r = await page.send('Runtime.evaluate', { expression: `(${pageChecks.toString()})(${v.mobile}, ${v.width})`, returnByValue: true });
+      const r = await page.send('Runtime.evaluate', { expression: `(${pageChecks.toString()})(${v.mobile}, ${v.width}, ${v.scheme === 'dark'})`, returnByValue: true });
       if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || 'page check failed');
       result[v.name] = r.result.value;
     }
@@ -249,49 +343,90 @@ function cases(dir) {
     .map(d => ({ name: d.name, file: path.resolve(dir, d.name, 'index.html') }));
 }
 
+// A run folder, or the shared name of several: evals/runs/baseline -> baseline-1, baseline-2, ...
+function expandRuns(arg) {
+  const dir = path.resolve(arg);
+  if (fs.existsSync(dir) && cases(dir).length) return [dir];
+  const parent = path.dirname(dir), base = path.basename(dir);
+  const runs = fs.existsSync(parent) ? fs.readdirSync(parent)
+    .map(n => ({ n, i: n.startsWith(base + '-') ? Number(n.slice(base.length + 1)) : NaN }))
+    .filter(x => Number.isInteger(x.i) && cases(path.join(parent, x.n)).length)
+    .sort((x, y) => x.i - y.i).map(x => path.join(parent, x.n)) : [];
+  if (!runs.length) throw new Error(`no run folder for ${arg} (expected ${arg} or ${arg}-1, ${arg}-2, ...)`);
+  return runs;
+}
+
 async function scoreRun(port, dir) {
-  const out = {};
+  const out = {}, primary = {};
   for (const c of cases(dir)) {
     process.stderr.write(`scoring ${path.basename(dir)}/${c.name}\n`);
-    out[c.name] = summarize(await scoreFile(port, c.file));
+    const result = await scoreFile(port, c.file);
+    out[c.name] = summarize(result);
+    primary[c.name] = result['desktop-light']._primary;
   }
+  Object.defineProperty(out, 'primary', { value: primary }); // not enumerable: totals skip it
   return out;
 }
 
-const total = run => Object.values(run).reduce((n, s) => n + Object.values(s).reduce((m, h) => m + h.length, 0), 0);
+// How many cases share the run's most common main color: high = every product got the same face.
+function sameFace(run) {
+  const colors = Object.values(run.primary || {}).filter(c => c !== '-');
+  const top = Math.max(0, ...Object.values(colors.reduce((m, c) => ({ ...m, [c]: (m[c] || 0) + 1 }), {})));
+  return `${top}/${colors.length}`;
+}
+const count = (sum, group) => Object.entries(sum).filter(([k]) => !group || groupOf(k) === group).reduce((n, [, h]) => n + h.length, 0);
+const total = (run, group) => Object.values(run).reduce((n, s) => n + count(s, group), 0);
 
 function printRun(name, run) {
-  console.log(`\n# ${name}  (total hits: ${total(run)})`);
+  console.log(`\n# ${name}  (total hits: ${total(run)}, cases sharing one main color: ${sameFace(run)})`);
   for (const [c, sum] of Object.entries(run)) {
-    const bad = Object.entries(sum).filter(([, h]) => h.length);
-    console.log(`\n## ${c}: ${bad.reduce((n, [, h]) => n + h.length, 0)} hit(s)`);
-    for (const [k, h] of bad) console.log(`- ${k} (${h.length}): ${h.slice(0, 5).join(' | ')}${h.length > 5 ? ' | ...' : ''}`);
+    console.log(`\n## ${c}: ${count(sum)} hit(s), main color ${run.primary?.[c] || '-'}`);
+    for (const [g, { title }] of Object.entries(GROUPS)) {
+      const bad = Object.entries(sum).filter(([k, h]) => groupOf(k) === g && h.length);
+      if (!bad.length) continue;
+      console.log(`- ${title}`);
+      for (const [k, h] of bad) console.log(`  - ${k} (${h.length}): ${h.slice(0, 5).join(' | ')}${h.length > 5 ? ' | ...' : ''}`);
+    }
   }
 }
 
-function printCompare(aName, a, bName, b) {
-  console.log(`\n# ${aName} vs ${bName}  (lower is better)\n`);
-  console.log(`| case | check | ${aName} | ${bName} |\n|---|---|---|---|`);
-  for (const c of [...new Set([...Object.keys(a), ...Object.keys(b)])]) {
-    for (const k of Object.keys(CHECKS)) {
-      const x = a[c]?.[k]?.length ?? '-', y = b[c]?.[k]?.length ?? '-';
-      if (x || y) console.log(`| ${c} | ${k} | ${x} | ${y} |`);
-    }
+// Mean and range per case and group, so one lucky run does not decide.
+function printSets(sets) {
+  const names = Object.keys(sets);
+  const caseNames = [...new Set(Object.values(sets).flatMap(runs => runs.flatMap(r => Object.keys(r))))].sort();
+  const stat = xs => {
+    if (!xs.length) return '-';
+    const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
+    return xs.length === 1 ? `${xs[0]}` : `${mean.toFixed(1)} (${Math.min(...xs)}–${Math.max(...xs)})`;
+  };
+  const head = `| case | ${names.join(' | ')} |\n|---|${names.map(() => '---|').join('')}`;
+  console.log(`\n# ${names.map(n => `${n} (${sets[n].length} run${sets[n].length > 1 ? 's' : ''})`).join(' vs ')}  (hits, lower is better)`);
+  for (const [g, { title, checks }] of Object.entries(GROUPS)) {
+    console.log(`\n## ${title}: ${Object.keys(checks).join(', ')}\n\n${head}`);
+    for (const c of caseNames) console.log(`| ${c} | ${names.map(n => stat(sets[n].filter(r => r[c]).map(r => count(r[c], g)))).join(' | ')} |`);
+    console.log(`| **total** | ${names.map(n => `**${stat(sets[n].map(r => total(r, g)))}**`).join(' | ')} |`);
   }
-  console.log(`| **total** | | **${total(a)}** | **${total(b)}** |`);
+  console.log(`\n## All groups\n\n${head}`);
+  console.log(`| **total** | ${names.map(n => `**${stat(sets[n].map(r => total(r)))}**`).join(' | ')} |`);
+  console.log(`\n## Main button color per run (the same color across cases and runs = every screen has the same face)\n\n${head}`);
+  for (const c of caseNames) console.log(`| ${c} | ${names.map(n => sets[n].map(r => r.primary[c] || '-').join(' ')).join(' | ')} |`);
+  console.log(`| **cases sharing one color, per run** | ${names.map(n => sets[n].map(sameFace).join(' ')).join(' | ')} |`);
 }
 
 async function main() {
   const args = process.argv.slice(2);
   if (!args.length || args.includes('-h') || args.includes('--help')) {
-    console.log('Usage:\n  node evals/score.mjs <run-dir> [--compare <run-dir>] [--json <file>]\n  node evals/score.mjs --self-test\n\nChecks:');
-    for (const [k, v] of Object.entries(CHECKS)) console.log(`  ${k.padEnd(20)} ${v}`);
+    console.log('Usage:\n  node evals/score.mjs <runs> [--compare <runs>] [--json <file>]\n  node evals/score.mjs --self-test');
+    for (const { title, checks } of Object.values(GROUPS)) {
+      console.log(`\n${title}:`);
+      for (const [k, v] of Object.entries(checks)) console.log(`  ${k.padEnd(20)} ${v}`);
+    }
     return 0;
   }
   const browser = await launch();
   try {
     if (args[0] === '--self-test') {
-      // good = the skill's own web and mobile CSS around a small page; bad = a page that breaks every rule.
+      // good = the skill's own web and mobile CSS around a small page; bad = a page that trips every check.
       const skill = path.join(HERE, '..', 'skills', 'screendoro');
       const raw = ['web.md', 'mobile.md'].map(f => fs.readFileSync(path.join(skill, f), 'utf8').match(/```css\r?\n([\s\S]*?)```/)[1]).join('\n');
       // The skill has no default primary or accent: fill BRAND with a test brand (light block, then dark block).
@@ -316,14 +451,18 @@ async function main() {
       console.log(`bad:  ${missed.length ? 'checks that missed: ' + missed.join(', ') : 'every check fired'}`);
       return goodHits.length || missed.length ? 1 : 0;
     }
-    const a = await scoreRun(browser.port, args[0]);
     const ci = args.indexOf('--compare');
     const ji = args.indexOf('--json');
-    if (ci !== -1) {
-      const b = await scoreRun(browser.port, args[ci + 1]);
-      printCompare(path.basename(args[0]), a, path.basename(args[ci + 1]), b);
-    } else printRun(path.basename(args[0]), a);
-    if (ji !== -1) fs.writeFileSync(args[ji + 1], JSON.stringify(a, null, 2));
+    const sets = {};
+    for (const t of [args[0]].concat(ci !== -1 ? [args[ci + 1]] : [])) {
+      const runs = [];
+      for (const dir of expandRuns(t)) runs.push(await scoreRun(browser.port, dir));
+      sets[path.basename(path.resolve(t))] = runs;
+    }
+    const all = Object.values(sets);
+    if (all.length === 1 && all[0].length === 1) printRun(path.basename(args[0]), all[0][0]);
+    else printSets(sets);
+    if (ji !== -1) fs.writeFileSync(args[ji + 1], JSON.stringify(sets, null, 2));
     return 0;
   } finally { browser.close(); }
 }

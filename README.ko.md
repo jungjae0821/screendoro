@@ -83,7 +83,7 @@ npx github:jungjae0821/screendoro --dir <path>
 ## 스킬 점검
 
 - `node skills/screendoro/colors.js check --primary=<#라이트>/<#다크>`로 고른 주색과 `SKILL.md`의 모든 색 조합 대비를 검사합니다.
-- `evals/`에는 고정 화면 문제 4개와 채점기가 있습니다. 채점기는 결과물을 헤드리스 Chrome이나 Edge로 열어 규칙 위반을 세므로, 규칙을 바꾼 뒤 이전 버전과 비교할 수 있습니다. [evals/README.md](evals/README.md)를 보세요.
+- `evals/`에는 고정 화면 문제 4개와 채점기가 있습니다. 채점기는 결과물을 헤드리스 Chrome이나 Edge로 열어, 스킬 고유 규칙은 모른 채 어느 화면에서나 나쁜 것(깨지거나 쓰기 어려운 곳, 들쭉날쭉함, AI 템플릿 버릇, 묻힌 주 내용)을 세므로 스킬 있음과 없음을 공정하게 비교할 수 있습니다. [evals/README.md](evals/README.md)를 보세요.
 
 ## 2.x에서 업그레이드
 
