@@ -13,13 +13,15 @@ This file holds the shared rules. Also read:
 - Web: `web.md`. Flutter: `flutter.md`.
 - Any screen that can be narrower than 640px (most web pages, every phone app): `mobile.md`.
 - A screen with a table or a form: `tables-forms.md`.
+- A small control floating over a photo, video or map: `glass.md`. Skip it otherwise.
 
 Existing design system: if the project already has its own tokens, theme file or component library, keep its values and components and do not mix in section 2. Still apply sections 1, 3 (except values), 4, 5 (kinds, order, text and states; sizes come from the project), 6, 7 and 8.
 
 ## 1. Product first
-Write one line on what the product and screen are for. Give the most space and contrast to that. No hero.
+Write one line on what the product and screen are for. Give the most space and contrast to that. No hero. This line also picks the colors (section 2).
 
-## 2. Values (do not invent others)
+## 2. Values
+Spacing, type, radius, shadow, states, focus, icons, motion and layout below are fixed: do not invent others. Colors come from the product (see "Choosing colors"); the table holds the defaults and the fixed tokens.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -41,14 +43,18 @@ Write one line on what the product and screen are for. Give the most space and c
 
 Success uses `--primary`.
 
-Brand color: only when the user or the project gives one. Run `node colors.js brand <#hex>` (add `--accent <#hex>` for a second brand color) from this skill's folder and use the printed light and dark values for `--primary`, `--primary-hover`, `--on-primary` (and the accent tokens) in place of the ones above. It darkens or lightens the color until every pair passes. Every other token stays. Without Node, keep the values above.
+Choosing colors:
+- Use the brand color if the user or the project gives one. Otherwise pick one primary hex from the section 1 line: what the product does and how it should feel (calm money app, warm food service, sharp developer tool, playful kids app). Do not fall back to the default green or a generic blue-violet out of habit. Add an accent hex only if one element per screen needs to stand out.
+- Write the hex and the reason in one line under the section 1 line.
+- From this skill's folder run `node colors.js brand <#hex>` (add `--accent <#hex>` for the accent). It darkens or lightens the color until every pair passes and tints `--bg`, `--surface`, `--border`, `--border-strong`, `--hover` and `--text-muted` toward its hue. Use every printed light and dark value in place of the ones above. Add `--plain` to keep the neutrals as they are.
+- Always fixed: `--text`, `--danger`, `--on-danger`, `--warning`. Without Node, keep the table values.
 
 - Spacing: `4 8 12 16 24 32 48`
 - Type: `12 14 16 20 24 32` px. Body 16 (tables 14), h1 32, h2 24, h3 20, h4 16. Line height 1.5 body, 1.25 headings.
 - Radius: 4 small, 8 buttons/inputs/cards, 12 dialogs. No pills.
 - Shadow only on floating layers: `0 4px 16px rgb(0 0 0 / .12)` (dark `.4`).
 - States: hover `--hover` (primary: `--primary-hover`); disabled opacity .4; selected `--primary` text on `--hover`.
-- Focus: buttons, links and other controls get a 2px `--primary` outline, offset 2. Text inputs, selects and textareas get no outline or ring; only their own 1px border turns `--primary`.
+- Focus: buttons, links and other controls get a 2px `--primary` outline, offset 2. Text inputs, selects and textareas get no outline or ring; only their own border turns `--primary` and 2px wide, with padding 1px smaller so the text does not move.
 - Icons: one outline set, 20px (16 in dense rows), current text color.
 - Motion: 150ms ease-out, opacity/transform only. None under reduced motion.
 - Layout: content max 1200px, text blocks max 72ch. Breakpoints 640 / 1024.
@@ -61,7 +67,7 @@ Brand color: only when the user or the project gives one. Run `node colors.js br
 - No gradients, centered hero with tag, identical icon-card rows, emoji icons.
 - Contrast ≥4.5:1; input borders ≥3:1. Accent as text only ≥20px.
 - Status: never by color alone; add an icon or words. Accent never marks status.
-- Glass (background blur): off by default, because blur costs GPU on every frame that scrolls under it. Use it only for one small control layer floating over a photo, video or map, never on large panels, lists or repeated items. Text on glass uses `--text`.
+- Glass (background blur): off by default, because blur costs GPU on every frame that scrolls under it. Use it only for one small control layer floating over a photo, video or map (code in `glass.md`), never on large panels, lists or repeated items.
 
 ## 4. Alignment and text flow
 - One grid per page. Page title, toolbars, tables, cards and footer share the same left and right edges. Nothing sticks out or is indented without a reason.
@@ -97,4 +103,4 @@ Brand color: only when the user or the project gives one. Run `node colors.js br
 - Toast: for results of an action the user just took ("Saved", "File deleted · Undo"). One at a time, bottom of the screen, 4–6s, no close needed. Errors that block the user stay inline on the screen instead.
 
 ## 8. Check before finishing
-Re-check this file and every other file you read with the check in `web.md` or `flutter.md`, plus the one in `mobile.md` if you read it. If you changed any color value, run `node colors.js check --<token>=<#light>/<#dark>` with each value you changed (the brand command already does this).
+Re-check this file and every other file you read with the check in `web.md` or `flutter.md`, plus the ones in `mobile.md` and `glass.md` if you read them. If you changed any color value by hand, run `node colors.js check --<token>=<#light>/<#dark>` with each value you changed (the brand command already does this).

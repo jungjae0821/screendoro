@@ -15,7 +15,7 @@ Read for any screen that can be narrower than 640px. These rules apply below 640
 - No sideways page scroll.
 
 ## Web
-Add this after the CSS in `web.md` (it uses the same tokens, `.glass` and `.icon-btn`):
+Add this after the CSS in `web.md` (it uses the same tokens and `.icon-btn`):
 
 ```css
 .topbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 56px; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
@@ -24,8 +24,7 @@ Add this after the CSS in `web.md` (it uses the same tokens, `.glass` and `.icon
 .menu-panel a { display: flex; align-items: center; height: 48px; padding: 0 16px; color: var(--text); text-decoration: none; }
 .menu-panel a:hover { background: var(--hover); }
 .menu-panel a[aria-current="page"] { color: var(--primary); background: var(--hover); font-weight: 600; }
-:root { --bar-bg: rgb(255 255 255 / .92); }
-@media (prefers-color-scheme: dark) { :root { --bar-bg: rgb(30 33 37 / .92); } }
+:root { --bar-bg: color-mix(in srgb, var(--surface) 92%, transparent); }
 @media (prefers-reduced-transparency: reduce) { :root { --bar-bg: var(--surface); } }
 .tabbar { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; height: 64px; z-index: 10; background: var(--bar-bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-float); }
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex: 1; font-size: 12px; color: var(--text); text-decoration: none; }

@@ -23,7 +23,6 @@
   --accent:#B04E1C; --on-accent:#FFF;
   --danger:#B3261E; --on-danger:#FFF; --warning:#8A5A00;
   --shadow-float: 0 4px 16px rgb(0 0 0 / .12);
-  --glass-bg: rgb(255 255 255 / .8); --glass-border: rgb(0 0 0 / .08);
 }
 @media (prefers-color-scheme: dark) { :root {
   --bg:#15171A; --surface:#1E2125; --border:#2E3238; --border-strong:#6A6F77; --hover:#262A2F;
@@ -32,7 +31,6 @@
   --accent:#F08A50; --on-accent:#15171A;
   --danger:#F28B82; --on-danger:#15171A; --warning:#E0B04A;
   --shadow-float: 0 4px 16px rgb(0 0 0 / .4);
-  --glass-bg: rgb(30 33 37 / .8); --glass-border: rgb(255 255 255 / .12);
 } }
 body { font: 16px/1.5 var(--font-body); background: var(--bg); color: var(--text); }
 h1, h2, h3 { font-family: var(--font-title); font-weight: normal; font-synthesis: none; line-height: 1.25; }
@@ -43,19 +41,12 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 :disabled, [aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
 input:not([type=checkbox], [type=radio]), select, textarea { box-sizing: border-box; height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
 textarea { height: auto; padding: 8px 12px; }
-input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { outline: none; border-width: 2px; border-color: var(--primary); padding-left: 11px; padding-right: 11px; }
+textarea:focus { padding-top: 7px; padding-bottom: 7px; }
 [aria-invalid="true"] { border-color: var(--danger); }
 .truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
-
-.glass {
-  background: var(--glass-bg); border: 1px solid var(--glass-border);
-  border-radius: 12px; box-shadow: var(--shadow-float);
-  backdrop-filter: saturate(150%) blur(20px); -webkit-backdrop-filter: saturate(150%) blur(20px);
-}
-@media (prefers-reduced-transparency: reduce) { .glass { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--surface); } }
 
 .btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 8px; font: 600 14px/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; }
 .btn svg, .icon-btn svg { width: 20px; height: 20px; flex: none; }
@@ -113,4 +104,4 @@ input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { o
   .concat([...document.querySelectorAll('form, dialog, [role=toolbar]')]
     .filter(f => f.querySelectorAll('.btn-primary').length > 1).map(f => 'two primaries: ' + (f.id || f.tagName)))
 ```
-그다음 글자 입력란을 눌러 본다. 바뀌는 것은 테두리가 `--primary`가 되는 것 하나뿐이어야 한다.
+그다음 글자 입력란을 눌러 본다. 바뀌는 것은 테두리가 `--primary` 색, 2px 두께가 되는 것뿐이고, 글자는 움직이지 않아야 한다.

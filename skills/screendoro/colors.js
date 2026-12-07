@@ -2,9 +2,10 @@
 // screendoro color tool. No dependencies.
 //   node colors.js check [--<token>=<#light>/<#dark> ...]
 //                                        check every token pair in SKILL.md, with any values you changed
-//   node colors.js brand <#hex> [--accent <#hex>]
+//   node colors.js brand <#hex> [--accent <#hex>] [--plain]
 //                                        derive --primary (and --accent) for light and dark from a brand color,
-//                                        then check every pair with those values
+//                                        tint the neutrals (bg, surface, border, hover, muted text) toward its hue
+//                                        unless --plain, then check every pair with those values
 'use strict';
 
 const fs = require('fs');
@@ -30,6 +31,19 @@ const mix = (a, b, t) => hex(rgb(a).map((v, i) => v * (1 - t) + rgb(b)[i] * t));
 function lum(h) {
   const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function toHsl(h) {
+  const [r, g, b] = rgb(h).map(v => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(hue * 60 + 360) % 360, s, l];
+}
+function fromHsl(hue, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((hue / 60) % 2) - 1)), m = l - c / 2;
+  const [r, g, b] = hue < 60 ? [c, x, 0] : hue < 120 ? [x, c, 0] : hue < 180 ? [0, c, x] : hue < 240 ? [0, x, c] : hue < 300 ? [x, 0, c] : [c, 0, x];
+  return hex([r, g, b].map(v => (v + m) * 255));
 }
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
@@ -71,6 +85,26 @@ function fit(start, toward, tests) {
   return null;
 }
 
+// Neutrals keep the saturation and lightness of the SKILL.md values and take the brand's hue,
+// so the whole screen leans toward the brand while staying quiet. Muted text and input borders
+// are then nudged until they pass again.
+const NEUTRALS = ['--bg', '--surface', '--border', '--hover'];
+function tint(brand, t, darkMode) {
+  const [hue, sat] = toHsl(brand);
+  if (sat < 0.1) return {}; // grey brand: keep the neutrals
+  const out = {};
+  for (const k of NEUTRALS) { const [, s, l] = toHsl(t[k]); out[k] = fromHsl(hue, s, l); }
+  const bgs = { ...t, ...out };
+  const toward = darkMode ? WHITE : '#000000';
+  for (const [k, min] of [['--text-muted', 4.5], ['--border-strong', 3]]) {
+    const [, s, l] = toHsl(t[k]);
+    const tests = ['--bg', '--surface'].concat(k === '--text-muted' ? ['--hover'] : []).map(b => c => ratio(c, bgs[b]) >= min);
+    out[k] = fit(fromHsl(hue, s, l), toward, tests);
+    if (!out[k]) return null;
+  }
+  return out;
+}
+
 function derive(brand, t, darkMode, kind) {
   const isPrimary = kind === 'primary';
   const on = darkMode ? NEAR_BLACK : WHITE;
@@ -95,19 +129,26 @@ function brand(args) {
   const primary = args[0];
   const ai = args.indexOf('--accent');
   const accent = ai !== -1 ? args[ai + 1] : null;
+  const plain = args.includes('--plain');
   if (!isHex(primary) || (ai !== -1 && !isHex(accent))) {
-    console.error('Usage: node colors.js brand <#RRGGBB> [--accent <#RRGGBB>]');
+    console.error('Usage: node colors.js brand <#RRGGBB> [--accent <#RRGGBB>] [--plain]');
     return 2;
   }
   const { light, dark } = readTokens();
+  const before = { light: { ...light }, dark: { ...dark } };
   for (const [mode, t] of [['light', light], ['dark', dark]]) {
+    const n = plain ? {} : tint(norm(primary), t, mode === 'dark');
+    if (!n) { console.error(`No passing ${mode} neutrals can be made from this color; try --plain.`); return 1; }
+    Object.assign(t, n);
     const p = derive(norm(primary), t, mode === 'dark', 'primary');
     const a = accent ? derive(norm(accent), t, mode === 'dark', 'accent') : {};
     if (!p || !a) { console.error(`No passing ${mode} value can be made from this color.`); return 1; }
     Object.assign(t, p, a);
   }
-  const keys = Object.keys(light).filter(k => k.includes('primary') || (accent && k.includes('accent')));
-  console.log('Use these in place of the SKILL.md values (web :root and dark block, Flutter theme.dart):\n');
+  const keys = Object.keys(light).filter(k => light[k] !== before.light[k] || dark[k] !== before.dark[k]
+    || k.includes('primary') || (accent && k.includes('accent')));
+  console.log('Use these in place of the SKILL.md values (web :root and dark block, Flutter theme.dart).');
+  console.log('Every token not listed keeps its SKILL.md value.\n');
   for (const k of keys) console.log(`${k.padEnd(16)} light ${light[k]}  dark ${dark[k]}`);
   console.log('');
   return check({ light, dark }) ? 1 : 0;
@@ -126,6 +167,6 @@ if (cmd === 'check') {
 }
 else if (cmd === 'brand') process.exit(brand(rest));
 else {
-  console.log('Usage:\n  node colors.js check [--<token>=<#light>/<#dark> ...]\n  node colors.js brand <#RRGGBB> [--accent <#RRGGBB>]');
+  console.log('Usage:\n  node colors.js check [--<token>=<#light>/<#dark> ...]\n  node colors.js brand <#RRGGBB> [--accent <#RRGGBB>] [--plain]');
   process.exit(cmd ? 2 : 0);
 }
