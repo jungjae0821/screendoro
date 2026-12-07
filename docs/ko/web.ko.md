@@ -96,10 +96,10 @@ textarea:focus { padding-top: 7px; padding-bottom: 7px; }
   })
   .map(e => e.textContent.trim())
 ```
-아래 코드도 실행한다. 높이가 32나 40px이 아닌 버튼과, 주 버튼이 둘 이상인 폼·대화상자·도구 막대가 나오면 하나씩 고친다(`SKILL.md` 5절):
+아래 코드도 실행한다. 높이가 32나 40px이 아닌 버튼(누를 수 있는 카드는 제외)과, 주 버튼이 둘 이상인 폼·대화상자·도구 막대가 나오면 하나씩 고친다(`SKILL.md` 5절):
 ```js
 [...document.querySelectorAll('button, .btn')]
-  .filter(b => b.offsetParent && ![32, 40].includes(Math.round(b.getBoundingClientRect().height)))
+  .filter(b => b.offsetParent && !b.querySelector('img, picture, h1, h2, h3, h4, p') && b.getBoundingClientRect().height < 64 && ![32, 40].includes(Math.round(b.getBoundingClientRect().height)))
   .map(b => b.textContent.trim() || b.getAttribute('aria-label'))
   .concat([...document.querySelectorAll('form, dialog, [role=toolbar]')]
     .filter(f => f.querySelectorAll('.btn-primary').length > 1).map(f => 'two primaries: ' + (f.id || f.tagName)))

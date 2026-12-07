@@ -9,7 +9,8 @@ Read for any screen that can be narrower than 640px. These rules apply below 640
 - Menu with 4 items or fewer: a bottom bar floating over the content instead, icon above a 12px label, current item in `--primary`. It is translucent (`--surface` at 92% opacity, no blur, so it costs no GPU) so content stays visible behind it, has a 1px `--border`, radius 12 and `--shadow-float`, sits above the safe area, and the page gets bottom padding equal to its height so nothing ends up under it.
 - Never hide menu items off-screen behind a sideways scroll.
 - Form and dialog actions: full width, stacked, primary on top.
-- Other button groups and filter chips stay on one line and scroll sideways; each button keeps its text on one line.
+- Other button groups stay on one line and scroll sideways; each button keeps its text on one line.
+- Filters above a list take one row at most, even with several groups: put every group in the same sideways-scrolling row with an 8px gap and a 1px `--border` divider between groups. With more than 8 options in all, show one "Filter" button (with the active count, "Filter 2") that opens a full-height sheet instead. The list must start in the top third of the screen.
 - Image beside text: if the text column would be narrower than 20 characters, put the image above the text.
 - Side-by-side blocks (two columns, previous/next) stack into one column. Label and value pairs use a narrower label column.
 - No sideways page scroll.

@@ -88,10 +88,10 @@ At 1280px wide, run this in the page. It lists short text that broke into severa
   })
   .map(e => e.textContent.trim())
 ```
-Run this too. It lists buttons that are not 32 or 40px high and forms, dialogs or toolbars with more than one primary; fix each hit (`SKILL.md` section 5):
+Run this too. It lists buttons that are not 32 or 40px high (clickable cards excluded) and forms, dialogs or toolbars with more than one primary; fix each hit (`SKILL.md` section 5):
 ```js
 [...document.querySelectorAll('button, .btn')]
-  .filter(b => b.offsetParent && ![32, 40].includes(Math.round(b.getBoundingClientRect().height)))
+  .filter(b => b.offsetParent && !b.querySelector('img, picture, h1, h2, h3, h4, p') && b.getBoundingClientRect().height < 64 && ![32, 40].includes(Math.round(b.getBoundingClientRect().height)))
   .map(b => b.textContent.trim() || b.getAttribute('aria-label'))
   .concat([...document.querySelectorAll('form, dialog, [role=toolbar]')]
     .filter(f => f.querySelectorAll('.btn-primary').length > 1).map(f => 'two primaries: ' + (f.id || f.tagName)))
