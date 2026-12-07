@@ -29,15 +29,16 @@ Add after the CSS in `web.md`:
 .tabbar { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; height: 64px; z-index: 10; background: var(--bar-bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-float); }
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex: 1; font-size: 12px; color: var(--text); text-decoration: none; }
 .tabbar a[aria-current="page"] { color: var(--primary); font-weight: 600; }
-body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+@media (min-width: 640px) { .topbar, .menu-panel, .tabbar { display: none; } }
 @media (max-width: 639px) {
+  body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .actions { flex-direction: column-reverse; align-items: stretch; }
   .btn, .btn-sm, input:not([type=checkbox], [type=radio]), select { height: 44px; }
   .icon-btn, .icon-btn.btn-sm { width: 44px; height: 44px; }
 }
 ```
 
-- Menu: `.topbar` with an `.icon-btn` (Lucide `menu` / `x`, `aria-expanded`, `aria-controls`) opening `.menu-panel`, or `.tabbar`. Only under 640px; desktop keeps its own menu.
+- Menu: `.topbar` with an `.icon-btn` (Lucide `menu` / `x`, `aria-expanded`, `aria-controls`) opening `.menu-panel` (starts `hidden`), or `.tabbar`. The CSS hides them from 640px; desktop keeps its own menu, hidden under 640px.
 - Sideways rows: `display: flex; overflow-x: auto; max-width: 100%`, children `flex: none; white-space: nowrap`.
 
 ## Flutter

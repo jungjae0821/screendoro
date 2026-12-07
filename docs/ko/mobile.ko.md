@@ -37,15 +37,16 @@
 .tabbar { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; height: 64px; z-index: 10; background: var(--bar-bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-float); }
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex: 1; font-size: 12px; color: var(--text); text-decoration: none; }
 .tabbar a[aria-current="page"] { color: var(--primary); font-weight: 600; }
-body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+@media (min-width: 640px) { .topbar, .menu-panel, .tabbar { display: none; } }
 @media (max-width: 639px) {
+  body:has(.tabbar) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .actions { flex-direction: column-reverse; align-items: stretch; }
   .btn, .btn-sm, input:not([type=checkbox], [type=radio]), select { height: 44px; }
   .icon-btn, .icon-btn.btn-sm { width: 44px; height: 44px; }
 }
 ```
 
-- 메뉴: `.topbar`의 `.icon-btn`(Lucide `menu` / `x`, `aria-expanded`, `aria-controls`)이 `.menu-panel`을 연다. 또는 `.tabbar`. 640px 아래에서만 보이고, 데스크톱은 자기 메뉴를 쓴다.
+- 메뉴: `.topbar`의 `.icon-btn`(Lucide `menu` / `x`, `aria-expanded`, `aria-controls`)이 `.menu-panel`(처음엔 `hidden`)을 연다. 또는 `.tabbar`. CSS가 640px부터 이들을 숨기고, 데스크톱은 자기 메뉴를 쓰되 640px 아래에서 숨긴다.
 - 옆으로 스크롤하는 줄: `display: flex; overflow-x: auto; max-width: 100%`, 자식은 `flex: none; white-space: nowrap`.
 
 ## Flutter

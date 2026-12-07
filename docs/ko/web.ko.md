@@ -45,6 +45,7 @@ textarea { height: auto; padding: 8px 12px; }
 input:not([type=checkbox], [type=radio]):focus, select:focus, textarea:focus { outline: none; border-width: 2px; border-color: var(--primary); padding-left: 11px; padding-right: 11px; }
 textarea:focus { padding-top: 7px; padding-bottom: 7px; }
 [aria-invalid="true"] { border-color: var(--danger); }
+[hidden] { display: none !important; }
 .truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
