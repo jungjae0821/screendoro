@@ -86,7 +86,7 @@ ThemeData buildTheme(Brightness b) {
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.primary)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.primary, width: 2)),
       errorStyle: TextStyle(fontSize: 14, color: s.error),
       floatingLabelBehavior: FloatingLabelBehavior.never,
     ),
@@ -119,29 +119,6 @@ ThemeData buildTheme(Brightness b) {
 - 레이아웃: 페이지를 `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`로 감싼다.
 - 버튼(SKILL.md 5절): 주 버튼 `FilledButton`, 보조 `OutlinedButton`, 고스트 `TextButton`, 아이콘만 있는 버튼은 `tooltip`을 준 `IconButton`. 위험: `FilledButton(style: buttonStyle(s.error, s.onError, Color.lerp(s.error, s.onSurface, .12)!))`. 촘촘하게: `style: denseButton` (위험 버튼이면 `denseButton.merge(buttonStyle(...))`). 촘촘한 아이콘 버튼: `IconButton(style: IconButton.styleFrom(fixedSize: const Size(32, 32), iconSize: 16))`. 버튼 줄: `Row(mainAxisAlignment: MainAxisAlignment.end, spacing: Space.sm)`, 주 버튼은 맨 끝. 로딩: `onPressed: null`로 두고 `.icon` 생성자에 `icon: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: <버튼 글자 색>))`.
 - 대화상자와 토스트(SKILL.md 7절): `showDialog`(포커스를 가두고 되돌려 준다). 첫 입력란이나 취소 버튼에 `autofocus: true`. 토스트: `ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: ..., action: SnackBarAction(label: '되돌리기', ...), duration: const Duration(seconds: 5), behavior: SnackBarBehavior.floating))`.
-- 유리(글래스, `lib/theme.dart`에 둔다): 불투명도 .8 surface 위에 블러, 고대비 설정에서는 블러 없는 일반 surface.
-
-```dart
-import 'dart:ui' show ImageFilter;
-
-Widget glass(BuildContext context, Widget child) {
-  final s = Theme.of(context).colorScheme;
-  final dark = Theme.of(context).brightness == Brightness.dark;
-  final plain = MediaQuery.highContrastOf(context);
-  final box = BoxDecoration(
-    color: plain ? s.surface : s.surface.withValues(alpha: .8),
-    borderRadius: BorderRadius.circular(Radii.lg),
-    border: Border.all(color: s.outlineVariant),
-    boxShadow: [BoxShadow(color: Color(dark ? 0x66000000 : 0x1F000000), blurRadius: 16, offset: const Offset(0, 4))],
-  );
-  final panel = DecoratedBox(decoration: box, child: child);
-  if (plain) return panel;
-  return ClipRRect(
-    borderRadius: BorderRadius.circular(Radii.lg),
-    child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), child: panel),
-  );
-}
-```
 
 ## 확인
 `flutter analyze`를 실행한 뒤, 아래 검색에 걸리는 곳을 모두 고친다:

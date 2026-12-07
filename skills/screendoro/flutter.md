@@ -78,7 +78,7 @@ ThemeData buildTheme(Brightness b) {
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.primary)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.primary, width: 2)),
       errorStyle: TextStyle(fontSize: 14, color: s.error),
       floatingLabelBehavior: FloatingLabelBehavior.never,
     ),
@@ -111,29 +111,6 @@ ThemeData buildTheme(Brightness b) {
 - Layout: wrap pages in `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`.
 - Buttons (SKILL.md section 5): primary `FilledButton`, secondary `OutlinedButton`, ghost `TextButton`, icon-only `IconButton` with `tooltip`. Danger: `FilledButton(style: buttonStyle(s.error, s.onError, Color.lerp(s.error, s.onSurface, .12)!))`. Dense: `style: denseButton` (on danger, `denseButton.merge(buttonStyle(...))`). Icon-only dense: `IconButton(style: IconButton.styleFrom(fixedSize: const Size(32, 32), iconSize: 16))`. Rows: `Row(mainAxisAlignment: MainAxisAlignment.end, spacing: Space.sm)`, primary last. Loading: `onPressed: null` and `.icon` with `icon: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: <button text color>))`.
 - Dialogs and toasts (SKILL.md section 7): `showDialog` (it traps focus and returns it); put `autofocus: true` on the first field or the cancel button. Toasts: `ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: ..., action: SnackBarAction(label: 'Undo', ...), duration: const Duration(seconds: 5), behavior: SnackBarBehavior.floating))`.
-- Glass (in `lib/theme.dart`): blur over surface at .8, plain surface under high contrast.
-
-```dart
-import 'dart:ui' show ImageFilter;
-
-Widget glass(BuildContext context, Widget child) {
-  final s = Theme.of(context).colorScheme;
-  final dark = Theme.of(context).brightness == Brightness.dark;
-  final plain = MediaQuery.highContrastOf(context);
-  final box = BoxDecoration(
-    color: plain ? s.surface : s.surface.withValues(alpha: .8),
-    borderRadius: BorderRadius.circular(Radii.lg),
-    border: Border.all(color: s.outlineVariant),
-    boxShadow: [BoxShadow(color: Color(dark ? 0x66000000 : 0x1F000000), blurRadius: 16, offset: const Offset(0, 4))],
-  );
-  final panel = DecoratedBox(decoration: box, child: child);
-  if (plain) return panel;
-  return ClipRRect(
-    borderRadius: BorderRadius.circular(Radii.lg),
-    child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), child: panel),
-  );
-}
-```
 
 ## Check
 Run `flutter analyze`, then fix every hit of:
