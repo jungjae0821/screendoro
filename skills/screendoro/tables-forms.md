@@ -1,20 +1,19 @@
 # screendoro: tables and forms
 
-Read when the screen has a table or a form. Values come from `SKILL.md` section 2; the code is in `web.md` or `flutter.md`.
+Values from `SKILL.md` section 2, code in `web.md` or `flutter.md`.
 
 ## Tables
 - Header 12–14px, 600, `--text-muted`, sticky.
-- Rows 40px (dense 32), 1px `--border` between rows only. No zebra, no vertical lines.
-- Numbers right-aligned, tabular figures. Text left-aligned.
-- No extra bordered wrapper.
-- Narrow screens: scroll horizontally. Do not turn rows into cards.
+- Rows 40px (dense 32), 1px `--border` between rows only. No zebra, vertical lines or bordered wrapper.
+- Numbers right-aligned with tabular figures, text left-aligned.
+- Narrow screens: scroll sideways; rows never become cards.
 
 ## Forms
-- Input: height 40 (dense 32), padding 0 12, bg `--surface`.
-- Label above, 14px 600 `--text`. Never use the placeholder as the label.
-- Help or error text below, 14px. Error: `--danger` text and border, plus an icon.
-- Validate on blur or submit, not on every keystroke. Keep the submit button enabled; on a failed submit, show every error and move focus to the first invalid field. Keep what the user typed.
-- Enter in a single-line field submits the form.
-- Use the right input type and `autocomplete` (`email`, `tel`, `name`, `current-password`, `new-password`; Flutter `keyboardType` and `autofillHints`). Never block paste.
-- If leaving would lose unsaved changes, ask first.
-- Mark optional fields "(optional)"; do not star required ones.
+- Input: height 40 (dense 32), padding 0 12, `--surface`.
+- Label above, 14px 600 `--text`; never the placeholder as label.
+- Help or error text below, 14px. Error: `--danger` text and border plus an icon.
+- Validate on blur or submit. Submit stays enabled; a failed submit shows every error, focuses the first and keeps the input.
+- Enter in a single-line field submits.
+- Right input type and `autocomplete` (`email`, `tel`, `name`, `current-password`, `new-password`; Flutter `keyboardType`, `autofillHints`). Never block paste.
+- Ask before leaving with unsaved changes.
+- Mark optional fields "(optional)"; no stars on required ones.

@@ -19,17 +19,18 @@
   --font-title: 'GyeonggiTitleM', var(--font-body);
   --bg:#F7F6F3; --surface:#FFF; --border:#E2E0DA; --border-strong:#8F8D88; --hover:#EFEDE8;
   --text:#000; --text-muted:#6B6A66;
-  --primary:#1F6F50; --primary-hover:#1A5E44; --on-primary:#FFF;
-  --accent:#B04E1C; --on-accent:#FFF;
-  --danger:#B3261E; --on-danger:#FFF; --warning:#8A5A00;
+  /* BRAND: `node colors.js brand`가 출력한 값(SKILL.md 2절). 강조색이 없으면 그 줄을 지운다. */
+  --primary:BRAND; --primary-hover:BRAND; --on-primary:BRAND;
+  --accent:BRAND; --on-accent:BRAND;
+  --danger:#B3261E; --on-danger:#FFF; --warning:#8A5A00; --success:#1F6F50;
   --shadow-float: 0 4px 16px rgb(0 0 0 / .12);
 }
 @media (prefers-color-scheme: dark) { :root {
   --bg:#15171A; --surface:#1E2125; --border:#2E3238; --border-strong:#6A6F77; --hover:#262A2F;
   --text:#FFF; --text-muted:#9C9A95;
-  --primary:#4FB58A; --primary-hover:#6BC49E; --on-primary:#15171A;
-  --accent:#F08A50; --on-accent:#15171A;
-  --danger:#F28B82; --on-danger:#15171A; --warning:#E0B04A;
+  --primary:BRAND; --primary-hover:BRAND; --on-primary:BRAND;
+  --accent:BRAND; --on-accent:BRAND;
+  --danger:#F28B82; --on-danger:#15171A; --warning:#E0B04A; --success:#4FB58A;
   --shadow-float: 0 4px 16px rgb(0 0 0 / .4);
 } }
 body { font: 16px/1.5 var(--font-body); background: var(--bg); color: var(--text); }
@@ -71,22 +72,21 @@ textarea:focus { padding-top: 7px; padding-bottom: 7px; }
 .side-nav a[aria-current="page"] { color: var(--primary); background: var(--hover); font-weight: 600; }
 ```
 
-- `:root` 밖에서는 hex 색상 값을 직접 쓰지 않는다.
-- 오류: 입력란에 `aria-invalid="true"`를 붙이고, 오류 문구는 `aria-describedby`로 연결한다.
-- 아이콘: Lucide, `stroke-width: 1.75`.
+- `:root` 밖에서는 hex 값을 직접 쓰지 않는다. 아이콘: Lucide, `stroke-width: 1.75`.
+- 오류: 입력란에 `aria-invalid="true"`, 오류 문구는 `aria-describedby`로 연결.
 - 한 줄 배치: `display: flex; align-items: center`. 동작이 붙은 제목 줄: `align-items: baseline`.
-- 짧은 글자(4절): `.truncate`와 `title="전체 글자"`. 목록과 카드 제목: `.clamp-2`. 이것을 담은 flex·grid 자식에는 `min-width: 0`이 필요하다.
+- 짧은 글자: `.truncate`와 `title`. 목록·카드 제목: `.clamp-2`. 이를 담은 flex·grid 부모에는 `min-width: 0`.
 - 카드 격자: `grid-template-columns: repeat(auto-fill, minmax(<고정값>, 1fr))`, `align-items: stretch`.
-- 버튼(`SKILL.md` 5절): `<button class="btn btn-primary">`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`. 촘촘하게 쓸 때는 `.btn-sm`을 더한다. 아이콘만 있는 버튼: `.icon-btn`에 `aria-label`과 `title`. 버튼 줄은 `.actions`에 넣는다. 로딩: `disabled aria-busy="true"`를 붙이고 아이콘 자리에 `<span class="spinner" aria-hidden="true"></span>`.
-- 대화상자(`SKILL.md` 7절): 네이티브 `<dialog>`를 `showModal()`로 연다. 포커스를 안에 가두고 Escape로 닫힌다. 첫 입력란이나 취소 버튼에 `autofocus`를 붙이고, `close` 때 포커스를 연 컨트롤로 되돌린다. 스타일은 `--surface`, 모서리 12, `--shadow-float`, 안쪽 여백 24, `::backdrop { background: rgb(0 0 0 / .4); }`.
-- 사이드바 메뉴: `<nav class="side-nav" aria-label="...">` 안에 링크를 한 줄에 하나씩 둔다. 현재 링크에는 `aria-current="page"`를 붙인다. 현재 항목은 이 배경·글자색·굵기로만 표시하고, 한쪽에 막대나 테두리를 두지 않는다.
-- 토스트: 아래 가운데에 고정한 `<div role="status" aria-live="polite">` 하나. `--surface` 위 `--text`, `--shadow-float`, 모서리 8.
+- 버튼: `.btn`에 `.btn-primary`, `.btn-secondary`, `.btn-ghost`, `.btn-danger` 중 하나. 빽빽하면 `.btn-sm`을 더한다. 아이콘만: `.icon-btn`에 `aria-label`과 `title`. 버튼 줄은 `.actions`에. 불러오는 중: `disabled aria-busy="true"`, 아이콘 자리에 `<span class="spinner" aria-hidden="true"></span>`.
+- 대화상자: `<dialog>`를 `showModal()`로 연다(포커스를 가두고 Escape로 닫힌다). 첫 입력란이나 취소 버튼에 `autofocus`, `close` 때 연 컨트롤로 포커스. `--surface`, 반경 12, `--shadow-float`, 안쪽 여백 24, `::backdrop { background: rgb(0 0 0 / .4); }`.
+- 사이드바: `<nav class="side-nav" aria-label="...">`, 링크는 한 줄에 하나, 현재 링크는 `aria-current="page"`.
+- 토스트: 아래 가운데 고정 `<div role="status" aria-live="polite">` 하나, `--surface`, `--shadow-float`, 반경 8.
 
 ## 확인
-스크린샷이 아니라 페이지를 열어 DOM/접근성 트리를 읽는다. 그다음 `:root` 밖에서 아래 검색에 걸리는 곳을 모두 고친다:
+`BRAND`가 남아 있지 않다. 스크린샷이 아니라 DOM/접근성 트리를 읽는다. `:root` 밖에서 걸리는 곳을 모두 고친다:
 `rg -n "#[0-9a-fA-F]{3,8}\b|rgba?\(" --glob "*.{css,html}"`
 
-1280px 너비에서 페이지에 아래 코드를 실행한다. 여러 줄로 꺾인 짧은 글자가 나오면 하나씩 고친다(4절):
+1280px에서 페이지에 아래 코드를 실행하고 걸리는 곳을 모두 고친다. 여러 줄로 꺾인 짧은 글자(4절):
 ```js
 [...document.querySelectorAll('a,button,label,th,td,dt,dd,li,span,p,h1,h2,h3,h4')]
   .filter(e => {
@@ -96,7 +96,7 @@ textarea:focus { padding-top: 7px; padding-bottom: 7px; }
   })
   .map(e => e.textContent.trim())
 ```
-아래 코드도 실행한다. 높이가 32나 40px이 아닌 버튼(누를 수 있는 카드는 제외)과, 주 버튼이 둘 이상인 폼·대화상자·도구 막대가 나오면 하나씩 고친다(`SKILL.md` 5절):
+높이가 32나 40px이 아닌 버튼(누를 수 있는 카드는 제외)과 주 버튼이 둘인 폼·대화상자·도구 막대(5절):
 ```js
 [...document.querySelectorAll('button, .btn')]
   .filter(b => b.offsetParent && !b.querySelector('img, picture, h1, h2, h3, h4, p') && b.getBoundingClientRect().height < 64 && ![32, 40].includes(Math.round(b.getBoundingClientRect().height)))
@@ -104,4 +104,4 @@ textarea:focus { padding-top: 7px; padding-bottom: 7px; }
   .concat([...document.querySelectorAll('form, dialog, [role=toolbar]')]
     .filter(f => f.querySelectorAll('.btn-primary').length > 1).map(f => 'two primaries: ' + (f.id || f.tagName)))
 ```
-그다음 글자 입력란을 눌러 본다. 바뀌는 것은 테두리가 `--primary` 색, 2px 두께가 되는 것뿐이고, 글자는 움직이지 않아야 한다.
+글자 입력란을 눌러 본다. 테두리만 바뀌고(`--primary`, 2px) 글자는 움직이지 않는다.

@@ -293,7 +293,15 @@ async function main() {
     if (args[0] === '--self-test') {
       // good = the skill's own web and mobile CSS around a small page; bad = a page that breaks every rule.
       const skill = path.join(HERE, '..', 'skills', 'screendoro');
-      const css = ['web.md', 'mobile.md'].map(f => fs.readFileSync(path.join(skill, f), 'utf8').match(/```css\r?\n([\s\S]*?)```/)[1]).join('\n');
+      const raw = ['web.md', 'mobile.md'].map(f => fs.readFileSync(path.join(skill, f), 'utf8').match(/```css\r?\n([\s\S]*?)```/)[1]).join('\n');
+      // The skill has no default primary or accent: fill BRAND with a test brand (light block, then dark block).
+      const BRAND = [
+        { '--primary': '#0A72A1', '--primary-hover': '#096189', '--on-primary': '#FFFFFF', '--accent': '#B04E1C', '--on-accent': '#FFFFFF' },
+        { '--primary': '#0EA5E9', '--primary-hover': '#32B3EC', '--on-primary': '#15171A', '--accent': '#F08A50', '--on-accent': '#15171A' },
+      ];
+      const darkAt = raw.indexOf('prefers-color-scheme: dark');
+      const css = raw.replace(/(--[\w-]+):BRAND/g, (m, k, at) => `${k}:${BRAND[at > darkAt ? 1 : 0][k]}`);
+      if (css.includes(':BRAND')) throw new Error('BRAND left in the skill CSS after filling the test brand');
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'screendoro-fixtures-'));
       fs.mkdirSync(path.join(tmp, 'good')); fs.mkdirSync(path.join(tmp, 'bad'));
       fs.writeFileSync(path.join(tmp, 'good', 'index.html'), `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${css}</style>` +

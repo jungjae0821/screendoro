@@ -11,17 +11,18 @@
   --font-title: 'GyeonggiTitleM', var(--font-body);
   --bg:#F7F6F3; --surface:#FFF; --border:#E2E0DA; --border-strong:#8F8D88; --hover:#EFEDE8;
   --text:#000; --text-muted:#6B6A66;
-  --primary:#1F6F50; --primary-hover:#1A5E44; --on-primary:#FFF;
-  --accent:#B04E1C; --on-accent:#FFF;
-  --danger:#B3261E; --on-danger:#FFF; --warning:#8A5A00;
+  /* BRAND: values from `node colors.js brand` (SKILL.md section 2). No accent: delete its line. */
+  --primary:BRAND; --primary-hover:BRAND; --on-primary:BRAND;
+  --accent:BRAND; --on-accent:BRAND;
+  --danger:#B3261E; --on-danger:#FFF; --warning:#8A5A00; --success:#1F6F50;
   --shadow-float: 0 4px 16px rgb(0 0 0 / .12);
 }
 @media (prefers-color-scheme: dark) { :root {
   --bg:#15171A; --surface:#1E2125; --border:#2E3238; --border-strong:#6A6F77; --hover:#262A2F;
   --text:#FFF; --text-muted:#9C9A95;
-  --primary:#4FB58A; --primary-hover:#6BC49E; --on-primary:#15171A;
-  --accent:#F08A50; --on-accent:#15171A;
-  --danger:#F28B82; --on-danger:#15171A; --warning:#E0B04A;
+  --primary:BRAND; --primary-hover:BRAND; --on-primary:BRAND;
+  --accent:BRAND; --on-accent:BRAND;
+  --danger:#F28B82; --on-danger:#15171A; --warning:#E0B04A; --success:#4FB58A;
   --shadow-float: 0 4px 16px rgb(0 0 0 / .4);
 } }
 body { font: 16px/1.5 var(--font-body); background: var(--bg); color: var(--text); }
@@ -63,22 +64,21 @@ textarea:focus { padding-top: 7px; padding-bottom: 7px; }
 .side-nav a[aria-current="page"] { color: var(--primary); background: var(--hover); font-weight: 600; }
 ```
 
-- No raw hex outside `:root`.
+- No raw hex outside `:root`. Icons: Lucide, `stroke-width: 1.75`.
 - Errors: `aria-invalid="true"` on the input, message linked with `aria-describedby`.
-- Icons: Lucide, `stroke-width: 1.75`.
-- Rows: `display: flex; align-items: center`. Heading with an action: `align-items: baseline`.
-- Short text (section 4): `.truncate` plus `title="full text"`; list and card titles: `.clamp-2`. Flex and grid children holding them need `min-width: 0`.
-- Grids of cards: `grid-template-columns: repeat(auto-fill, minmax(<fixed>, 1fr))`, `align-items: stretch`.
-- Buttons (`SKILL.md` section 5): `<button class="btn btn-primary">`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`; dense adds `.btn-sm`. Icon-only: `.icon-btn` with `aria-label` and `title`. Button rows go in `.actions`. Loading: `disabled aria-busy="true"` and `<span class="spinner" aria-hidden="true"></span>` in place of the icon.
-- Dialogs (`SKILL.md` section 7): native `<dialog>` opened with `showModal()`; it keeps focus inside and closes on Escape. Add `autofocus` to the first field or the cancel button, and on `close` move focus back to the opener. Style it with `--surface`, radius 12, `--shadow-float`, padding 24, `::backdrop { background: rgb(0 0 0 / .4); }`.
-- Sidebar menu: `<nav class="side-nav" aria-label="...">` with links one per row; the current link gets `aria-current="page"`. Mark it only with that background, color and weight, never a bar or border on one side.
-- Toasts: one `<div role="status" aria-live="polite">` fixed at the bottom center, `--text` on `--surface` with `--shadow-float`, radius 8.
+- Rows: `display: flex; align-items: center`; heading with an action: `align-items: baseline`.
+- Short text: `.truncate` plus `title`; list and card titles `.clamp-2`. Their flex or grid parents need `min-width: 0`.
+- Card grids: `grid-template-columns: repeat(auto-fill, minmax(<fixed>, 1fr))`, `align-items: stretch`.
+- Buttons: `.btn` plus `.btn-primary`, `.btn-secondary`, `.btn-ghost` or `.btn-danger`; dense adds `.btn-sm`. Icon-only: `.icon-btn` with `aria-label` and `title`. Rows go in `.actions`. Loading: `disabled aria-busy="true"` and `<span class="spinner" aria-hidden="true"></span>` in place of the icon.
+- Dialogs: `<dialog>` with `showModal()` (keeps focus inside, closes on Escape); `autofocus` on the first field or cancel; on `close`, focus the opener. `--surface`, radius 12, `--shadow-float`, padding 24, `::backdrop { background: rgb(0 0 0 / .4); }`.
+- Sidebar: `<nav class="side-nav" aria-label="...">`, one link per row, current link `aria-current="page"`.
+- Toast: one `<div role="status" aria-live="polite">` fixed bottom center, `--surface`, `--shadow-float`, radius 8.
 
 ## Check
-Open the page and read the DOM/accessibility tree, not screenshots. Then fix every hit outside `:root`:
+No `BRAND` is left. Read the DOM/accessibility tree, not screenshots. Fix every hit outside `:root`:
 `rg -n "#[0-9a-fA-F]{3,8}\b|rgba?\(" --glob "*.{css,html}"`
 
-At 1280px wide, run this in the page. It lists short text that broke into several lines; fix each hit (section 4):
+At 1280px, run these in the page and fix every hit. Short text broken into lines (section 4):
 ```js
 [...document.querySelectorAll('a,button,label,th,td,dt,dd,li,span,p,h1,h2,h3,h4')]
   .filter(e => {
@@ -88,7 +88,7 @@ At 1280px wide, run this in the page. It lists short text that broke into severa
   })
   .map(e => e.textContent.trim())
 ```
-Run this too. It lists buttons that are not 32 or 40px high (clickable cards excluded) and forms, dialogs or toolbars with more than one primary; fix each hit (`SKILL.md` section 5):
+Buttons not 32 or 40px high (clickable cards excluded), and forms, dialogs or toolbars with two primaries (section 5):
 ```js
 [...document.querySelectorAll('button, .btn')]
   .filter(b => b.offsetParent && !b.querySelector('img, picture, h1, h2, h3, h4, p') && b.getBoundingClientRect().height < 64 && ![32, 40].includes(Math.round(b.getBoundingClientRect().height)))
@@ -96,4 +96,4 @@ Run this too. It lists buttons that are not 32 or 40px high (clickable cards exc
   .concat([...document.querySelectorAll('form, dialog, [role=toolbar]')]
     .filter(f => f.querySelectorAll('.btn-primary').length > 1).map(f => 'two primaries: ' + (f.id || f.tagName)))
 ```
-Then click a text input: the only change is its border turning `--primary` and 2px wide, and its text does not move.
+Click a text input: only its border changes (`--primary`, 2px) and the text does not move.

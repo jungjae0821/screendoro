@@ -17,6 +17,13 @@ class Space { static const xs = 4.0, sm = 8.0, md = 12.0, lg = 16.0, xl = 24.0, 
 class Radii { static const sm = 4.0, md = 8.0, lg = 12.0; }
 const tabularNums = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
 
+// (light, dark) from `node colors.js brand` (SKILL.md section 2). No accent: leave the second line.
+const brandPrimary = (0xFF______, 0xFF______), brandPrimaryHover = (0xFF______, 0xFF______), brandOnPrimary = (0xFF______, 0xFF______);
+const brandAccent = brandPrimary, brandOnAccent = brandOnPrimary;
+
+Color successColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark ? const Color(0xFF4FB58A) : const Color(0xFF1F6F50);
+
 ButtonStyle buttonStyle(Color bg, Color fg, Color hoverBg, {Color? border}) {
   Color off(Color x) => x.withValues(alpha: x.a * .4);
   return ButtonStyle(
@@ -45,10 +52,11 @@ const denseButton = ButtonStyle(
 ThemeData buildTheme(Brightness b) {
   final d = b == Brightness.dark;
   Color c(int light, int dark) => Color(d ? dark : light);
+  Color p((int, int) v) => c(v.$1, v.$2);
   final s = ColorScheme(
     brightness: b,
-    primary: c(0xFF1F6F50, 0xFF4FB58A), onPrimary: c(0xFFFFFFFF, 0xFF15171A),
-    secondary: c(0xFFB04E1C, 0xFFF08A50), onSecondary: c(0xFFFFFFFF, 0xFF15171A),
+    primary: p(brandPrimary), onPrimary: p(brandOnPrimary),
+    secondary: p(brandAccent), onSecondary: p(brandOnAccent),
     surface: c(0xFFFFFFFF, 0xFF1E2125), onSurface: c(0xFF000000, 0xFFFFFFFF),
     tertiary: c(0xFF8A5A00, 0xFFE0B04A), onTertiary: c(0xFFFFFFFF, 0xFF15171A),
     onSurfaceVariant: c(0xFF6B6A66, 0xFF9C9A95),
@@ -58,6 +66,8 @@ ThemeData buildTheme(Brightness b) {
   const title = TextStyle(fontFamily: 'GyeonggiTitleM', fontWeight: FontWeight.normal, height: 1.25);
   final r8 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
   final hover = c(0xFFEFEDE8, 0xFF262A2F);
+  OutlineInputBorder line(Color x, [double w = 1]) =>
+      OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: x, width: w));
   return ThemeData(
     colorScheme: s,
     scaffoldBackgroundColor: c(0xFFF7F6F3, 0xFF15171A),
@@ -76,18 +86,15 @@ ThemeData buildTheme(Brightness b) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true, fillColor: s.surface, isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.outline)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: s.primary, width: 2)),
+      border: line(s.outline), enabledBorder: line(s.outline), focusedBorder: line(s.primary, 2),
       errorStyle: TextStyle(fontSize: 14, color: s.error),
       floatingLabelBehavior: FloatingLabelBehavior.never,
     ),
-    filledButtonTheme: FilledButtonThemeData(style: buttonStyle(s.primary, s.onPrimary, c(0xFF1A5E44, 0xFF6BC49E))),
+    filledButtonTheme: FilledButtonThemeData(style: buttonStyle(s.primary, s.onPrimary, p(brandPrimaryHover))),
     outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle(s.surface, s.onSurface, hover, border: s.outline)),
     textButtonTheme: TextButtonThemeData(style: buttonStyle(Colors.transparent, s.onSurface, hover)),
     iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
-      fixedSize: const Size(40, 40), iconSize: 20, shape: r8, foregroundColor: s.onSurface,
-      hoverColor: hover)),
+      fixedSize: const Size(40, 40), iconSize: 20, shape: r8, foregroundColor: s.onSurface, hoverColor: hover)),
     dividerTheme: DividerThemeData(color: s.outlineVariant, thickness: 1, space: 1),
     navigationDrawerTheme: NavigationDrawerThemeData(
       backgroundColor: s.surface, indicatorColor: hover, indicatorShape: r8,
@@ -100,17 +107,13 @@ ThemeData buildTheme(Brightness b) {
 }
 ```
 
-- Body uses the platform font.
-- Widgets use only `Space`, `Radii`, `colorScheme` values. Numbers in tables merge `tabularNums`.
-- Icons: `Icons.*_outlined`.
-- Status: danger `colorScheme.error`, warning `colorScheme.tertiary`, success `colorScheme.primary`.
-- Lines `outlineVariant`; input borders `outline`.
-- Labels go in a `Text` above the field, not `labelText`. Errors via `errorText`.
-- Alignment (SKILL.md section 4): `Row(crossAxisAlignment: CrossAxisAlignment.center)`; heading plus action uses `CrossAxisAlignment.baseline` with `textBaseline: TextBaseline.alphabetic`. Short text: `Text(maxLines: 1, overflow: TextOverflow.ellipsis)` inside `Expanded`/`Flexible`, full text in a `Tooltip`; list and card titles `maxLines: 2`. Cards in a row: `IntrinsicHeight` or a fixed height so they match.
-- Motion: `Duration(milliseconds: 150)`, `Curves.easeOut`; none when `MediaQuery.disableAnimationsOf(context)`.
-- Layout: wrap pages in `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`.
-- Buttons (SKILL.md section 5): primary `FilledButton`, secondary `OutlinedButton`, ghost `TextButton`, icon-only `IconButton` with `tooltip`. Danger: `FilledButton(style: buttonStyle(s.error, s.onError, Color.lerp(s.error, s.onSurface, .12)!))`. Dense: `style: denseButton` (on danger, `denseButton.merge(buttonStyle(...))`). Icon-only dense: `IconButton(style: IconButton.styleFrom(fixedSize: const Size(32, 32), iconSize: 16))`. Rows: `Row(mainAxisAlignment: MainAxisAlignment.end, spacing: Space.sm)`, primary last. Loading: `onPressed: null` and `.icon` with `icon: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: <button text color>))`.
-- Dialogs and toasts (SKILL.md section 7): `showDialog` (it traps focus and returns it); put `autofocus: true` on the first field or the cancel button. Toasts: `ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: ..., action: SnackBarAction(label: 'Undo', ...), duration: const Duration(seconds: 5), behavior: SnackBarBehavior.floating))`.
+- Body uses the platform font. Widgets use only `Space`, `Radii` and `colorScheme`; table numbers merge `tabularNums`. Icons: `Icons.*_outlined`.
+- Status: danger `colorScheme.error`, warning `colorScheme.tertiary`, success `successColor(context)`. Lines `outlineVariant`, input borders `outline`.
+- Labels: a `Text` above the field, not `labelText`. Errors via `errorText`.
+- Alignment: rows `CrossAxisAlignment.center`; heading plus action `CrossAxisAlignment.baseline` with `TextBaseline.alphabetic`. Short text: `Text(maxLines: 1, overflow: TextOverflow.ellipsis)` in `Expanded`/`Flexible` plus a `Tooltip`; titles `maxLines: 2`. Equal card heights: `IntrinsicHeight` or a fixed height.
+- Motion: 150ms, `Curves.easeOut`, none when `MediaQuery.disableAnimationsOf(context)`. Pages: `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`.
+- Buttons: primary `FilledButton`, secondary `OutlinedButton`, ghost `TextButton`, icon-only `IconButton` with `tooltip`. Danger: `FilledButton(style: buttonStyle(s.error, s.onError, Color.lerp(s.error, s.onSurface, .12)!))`. Dense: `style: denseButton` (danger: `denseButton.merge(...)`); dense icon: `IconButton.styleFrom(fixedSize: const Size(32, 32), iconSize: 16)`. Rows: `Row(mainAxisAlignment: MainAxisAlignment.end, spacing: Space.sm)`, primary last. Loading: `onPressed: null`, `.icon` with `SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: <text color>))`.
+- Dialogs: `showDialog` (traps and returns focus), `autofocus: true` on the first field or cancel. Toasts: `showSnackBar(SnackBar(content: ..., action: SnackBarAction(label: 'Undo', ...), duration: const Duration(seconds: 5), behavior: SnackBarBehavior.floating))`.
 
 ## Check
 Run `flutter analyze`, then fix every hit of:

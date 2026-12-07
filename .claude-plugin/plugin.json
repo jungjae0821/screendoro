@@ -1,6 +1,6 @@
 {
   "name": "screendoro",
-  "version": "4.2.0",
+  "version": "4.2.1",
   "description": "Design rules for building screens on the web and in Flutter: colors picked from the product with contrast checks, fixed spacing, type, radius and button values, and no generic AI-template looks",
   "author": { "name": "jungjae0821" },
   "repository": "https://github.com/jungjae0821/screendoro"
