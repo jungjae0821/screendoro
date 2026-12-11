@@ -3,11 +3,12 @@
 //   node colors.js check --primary=<#light>/<#dark> [--<token>=<#light>/<#dark> ...]
 //                                        check every token pair in SKILL.md with the chosen primary
 //                                        (and --on-primary, --primary-hover, --accent, --on-accent if set)
-//   node colors.js brand <#hex> [--accent <#hex>] [--plain]
+//   node colors.js brand <#hex> [--accent <#hex>] [--plain] [--css | --dart]
 //                                        derive --primary (and --accent) for light and dark from a brand color,
 //                                        tint the neutrals (bg, surface, border, hover, muted text) toward its hue
 //                                        unless --plain, keep danger and warning apart from the primary,
-//                                        then check every pair with those values
+//                                        then check every pair with those values.
+//                                        --css / --dart print every token as a block to paste (failed checks only after it)
 'use strict';
 
 const fs = require('fs');
@@ -84,7 +85,7 @@ function complete(t, darkMode) {
   if (t['--accent'] && !t['--on-accent']) t['--on-accent'] = darkMode ? NEAR_BLACK : WHITE;
 }
 
-function check(sets) {
+function check(sets, quiet) {
   let failed = 0;
   for (const [mode, t] of Object.entries(sets)) {
     complete(t, mode === 'dark');
@@ -94,7 +95,7 @@ function check(sets) {
       const r = ratio(val(fg), val(bg));
       const ok = r >= min;
       if (!ok) failed++;
-      console.log(`${ok ? 'ok  ' : 'FAIL'} ${mode.padEnd(5)} ${fg.padEnd(15)} on ${bg.padEnd(15)} ${r.toFixed(2).padStart(5)} (min ${min})  ${what}`);
+      if (!ok || !quiet) console.log(`${ok ? 'ok  ' : 'FAIL'} ${mode.padEnd(5)} ${fg.padEnd(15)} on ${bg.padEnd(15)} ${r.toFixed(2).padStart(5)} (min ${min})  ${what}`);
     }
     for (const k of STATUS) {
       if (apart(k, t[k], t['--primary'])) continue;
@@ -173,6 +174,18 @@ function separate(k, t, darkMode) {
   return null;
 }
 
+// Every token as a block to paste, so no color is copied by hand or kept in another file.
+function asCss({ light, dark }) {
+  const lines = (t, pad) => Object.keys(t).map(k => `${pad}${k}: ${t[k]};`).join('\n');
+  return `:root {\n${lines(light, '  ')}\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n${lines(dark, '    ')}\n  }\n}`;
+}
+function asDart({ light, dark }) {
+  const name = k => k.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase());
+  const lines = Object.keys(light).map(k => `  static const ${name(k)} = (0xFF${light[k].slice(1)}, 0xFF${dark[k].slice(1)});`);
+  if (!light['--accent']) lines.push('  static const accent = primary, onAccent = onPrimary; // no accent');
+  return `// (light, dark)\nclass Tokens {\n${lines.join('\n')}\n}`;
+}
+
 function brand(args) {
   const isHex = v => /^#?[0-9A-Fa-f]{6}$/.test(v || '');
   const norm = v => ('#' + v.replace('#', '')).toUpperCase();
@@ -181,7 +194,7 @@ function brand(args) {
   const accent = ai !== -1 ? args[ai + 1] : null;
   const plain = args.includes('--plain');
   if (!isHex(primary) || (ai !== -1 && !isHex(accent))) {
-    console.error('Usage: node colors.js brand <#RRGGBB> [--accent <#RRGGBB>] [--plain]');
+    console.error('Usage: node colors.js brand <#RRGGBB> [--accent <#RRGGBB>] [--plain] [--css | --dart]');
     return 2;
   }
   const { light, dark } = readTokens();
@@ -204,6 +217,12 @@ function brand(args) {
       t[k] = c;
       notes.add(`${k}: its hue is close to this primary, so its lightness was moved until the two look different. Keep the icon or words on every status too.`);
     }
+  }
+  const block = args.includes('--css') ? asCss : args.includes('--dart') ? asDart : null;
+  if (block) {
+    console.log(block({ light, dark }) + '\n');
+    for (const n of notes) console.log(n);
+    return check({ light, dark }, true) ? 1 : 0;
   }
   const keys = Object.keys(light).filter(k => light[k] !== before.light[k] || dark[k] !== before.dark[k]
     || k.includes('primary') || (accent && k.includes('accent')));
@@ -230,6 +249,6 @@ if (cmd === 'check') {
 }
 else if (cmd === 'brand') process.exit(brand(rest));
 else {
-  console.log('Usage:\n  node colors.js check --primary=<#light>/<#dark> [--<token>=<#light>/<#dark> ...]\n  node colors.js brand <#RRGGBB> [--accent <#RRGGBB>] [--plain]');
+  console.log('Usage:\n  node colors.js check --primary=<#light>/<#dark> [--<token>=<#light>/<#dark> ...]\n  node colors.js brand <#RRGGBB> [--accent <#RRGGBB>] [--plain] [--css | --dart]');
   process.exit(cmd ? 2 : 0);
 }
