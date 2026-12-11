@@ -25,12 +25,12 @@ class Space { static const xs = 4.0, sm = 8.0, md = 12.0, lg = 16.0, xl = 24.0, 
 class Radii { static const sm = 4.0, md = 8.0, lg = 12.0; }
 const tabularNums = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
 
-// (라이트, 다크)는 `node colors.js brand`가 출력한 값(SKILL.md 2절). 강조색이 없으면 둘째 줄은 그대로 둔다.
-const brandPrimary = (0xFF______, 0xFF______), brandPrimaryHover = (0xFF______, 0xFF______), brandOnPrimary = (0xFF______, 0xFF______);
-const brandAccent = brandPrimary, brandOnAccent = brandOnPrimary;
+// `node colors.js brand <#hex> --dart`(SKILL.md 2절)가 출력한 블록으로 바꾼다:
+// 모든 토큰을 camelCase 이름의 (라이트, 다크) 값으로. 강조색이 없으면 accent = primary, onAccent = onPrimary.
+class Tokens { static const bg = (0xFF______, 0xFF______), surface = /* … */; }
 
 Color successColor(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? const Color(0xFF4FB58A) : const Color(0xFF1F6F50);
+    Color(Theme.of(context).brightness == Brightness.dark ? Tokens.success.$2 : Tokens.success.$1);
 
 ButtonStyle buttonStyle(Color bg, Color fg, Color hoverBg, {Color? border}) {
   Color off(Color x) => x.withValues(alpha: x.a * .4);
@@ -59,26 +59,25 @@ const denseButton = ButtonStyle(
 
 ThemeData buildTheme(Brightness b) {
   final d = b == Brightness.dark;
-  Color c(int light, int dark) => Color(d ? dark : light);
-  Color p((int, int) v) => c(v.$1, v.$2);
+  Color c((int, int) v) => Color(d ? v.$2 : v.$1);
   final s = ColorScheme(
     brightness: b,
-    primary: p(brandPrimary), onPrimary: p(brandOnPrimary),
-    secondary: p(brandAccent), onSecondary: p(brandOnAccent),
-    surface: c(0xFFFFFFFF, 0xFF1E2125), onSurface: c(0xFF000000, 0xFFFFFFFF),
-    tertiary: c(0xFF8A5A00, 0xFFE0B04A), onTertiary: c(0xFFFFFFFF, 0xFF15171A),
-    onSurfaceVariant: c(0xFF6B6A66, 0xFF9C9A95),
-    outline: c(0xFF8F8D88, 0xFF6A6F77), outlineVariant: c(0xFFE2E0DA, 0xFF2E3238),
-    error: c(0xFFB3261E, 0xFFF28B82), onError: c(0xFFFFFFFF, 0xFF15171A),
+    primary: c(Tokens.primary), onPrimary: c(Tokens.onPrimary),
+    secondary: c(Tokens.accent), onSecondary: c(Tokens.onAccent),
+    surface: c(Tokens.surface), onSurface: c(Tokens.text),
+    tertiary: c(Tokens.warning), onTertiary: c(Tokens.onDanger),
+    onSurfaceVariant: c(Tokens.textMuted),
+    outline: c(Tokens.borderStrong), outlineVariant: c(Tokens.border),
+    error: c(Tokens.danger), onError: c(Tokens.onDanger),
   );
   const title = TextStyle(fontFamily: 'GyeonggiTitleM', fontWeight: FontWeight.normal, height: 1.25);
   final r8 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
-  final hover = c(0xFFEFEDE8, 0xFF262A2F);
+  final hover = c(Tokens.hover);
   OutlineInputBorder line(Color x, [double w = 1]) =>
       OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: x, width: w));
   return ThemeData(
     colorScheme: s,
-    scaffoldBackgroundColor: c(0xFFF7F6F3, 0xFF15171A),
+    scaffoldBackgroundColor: c(Tokens.bg),
     hoverColor: hover,
     textTheme: TextTheme(
       headlineMedium: title.copyWith(fontSize: 32),
@@ -98,7 +97,7 @@ ThemeData buildTheme(Brightness b) {
       errorStyle: TextStyle(fontSize: 14, color: s.error),
       floatingLabelBehavior: FloatingLabelBehavior.never,
     ),
-    filledButtonTheme: FilledButtonThemeData(style: buttonStyle(s.primary, s.onPrimary, p(brandPrimaryHover))),
+    filledButtonTheme: FilledButtonThemeData(style: buttonStyle(s.primary, s.onPrimary, c(Tokens.primaryHover))),
     outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle(s.surface, s.onSurface, hover, border: s.outline)),
     textButtonTheme: TextButtonThemeData(style: buttonStyle(Colors.transparent, s.onSurface, hover)),
     iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(

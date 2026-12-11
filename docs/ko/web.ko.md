@@ -8,6 +8,8 @@
 
 [English](../../skills/screendoro/web.md) | 한국어
 
+`node colors.js brand <#hex> --css`(SKILL.md 2절)가 출력한 블록을 먼저 붙여 넣고, 그다음에 이 CSS를 넣는다. 블록은 모든 토큰의 라이트 값을 담은 `:root { --bg:…; … }`와, 다크 값을 담은 같은 블록을 `@media (prefers-color-scheme: dark)`로 감싼 것이다. 강조색이 없으면 강조색 토큰도 없다.
+
 ```css
 @font-face {
   font-family: 'GyeonggiTitleM';
@@ -17,20 +19,9 @@
 :root {
   --font-body: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
   --font-title: 'GyeonggiTitleM', var(--font-body);
-  --bg:#F7F6F3; --surface:#FFF; --border:#E2E0DA; --border-strong:#8F8D88; --hover:#EFEDE8;
-  --text:#000; --text-muted:#6B6A66;
-  /* BRAND: `node colors.js brand`가 출력한 값(SKILL.md 2절). 강조색이 없으면 그 줄을 지운다. */
-  --primary:BRAND; --primary-hover:BRAND; --on-primary:BRAND;
-  --accent:BRAND; --on-accent:BRAND;
-  --danger:#B3261E; --on-danger:#FFF; --warning:#8A5A00; --success:#1F6F50;
   --shadow-float: 0 4px 16px rgb(0 0 0 / .12);
 }
 @media (prefers-color-scheme: dark) { :root {
-  --bg:#15171A; --surface:#1E2125; --border:#2E3238; --border-strong:#6A6F77; --hover:#262A2F;
-  --text:#FFF; --text-muted:#9C9A95;
-  --primary:BRAND; --primary-hover:BRAND; --on-primary:BRAND;
-  --accent:BRAND; --on-accent:BRAND;
-  --danger:#F28B82; --on-danger:#15171A; --warning:#E0B04A; --success:#4FB58A;
   --shadow-float: 0 4px 16px rgb(0 0 0 / .4);
 } }
 body { font: 16px/1.5 var(--font-body); background: var(--bg); color: var(--text); }
@@ -84,7 +75,7 @@ textarea:focus { padding-top: 7px; padding-bottom: 7px; }
 - 토스트: 아래 가운데 고정 `<div role="status" aria-live="polite">` 하나, `--surface`, `--shadow-float`, 반경 8.
 
 ## 확인
-`BRAND`가 남아 있지 않다. 스크린샷이 아니라 DOM/접근성 트리를 읽는다. `:root` 밖에서 걸리는 곳을 모두 고친다:
+색 블록이 페이지에 들어 있다: `getComputedStyle(document.documentElement).getPropertyValue('--primary')`가 비어 있지 않다. 스크린샷이 아니라 DOM/접근성 트리를 읽는다. `:root` 밖에서 걸리는 곳을 모두 고친다:
 `rg -n "#[0-9a-fA-F]{3,8}\b|rgba?\(" --glob "*.{css,html}"`
 
 1280px에서 페이지에 아래 코드를 실행하고 걸리는 곳을 모두 고친다. 여러 줄로 꺾인 짧은 글자(4절):

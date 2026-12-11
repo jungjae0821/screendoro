@@ -1,5 +1,7 @@
 # screendoro: web
 
+Paste the block from `node colors.js brand <#hex> --css` (SKILL.md section 2) first, then this CSS. The block is `:root { --bg:…; … }` with every token's light value, and the same in `@media (prefers-color-scheme: dark)` with the dark ones; no accent, no accent tokens.
+
 ```css
 @font-face {
   font-family: 'GyeonggiTitleM';
@@ -9,20 +11,9 @@
 :root {
   --font-body: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
   --font-title: 'GyeonggiTitleM', var(--font-body);
-  --bg:#F7F6F3; --surface:#FFF; --border:#E2E0DA; --border-strong:#8F8D88; --hover:#EFEDE8;
-  --text:#000; --text-muted:#6B6A66;
-  /* BRAND: values from `node colors.js brand` (SKILL.md section 2). No accent: delete its line. */
-  --primary:BRAND; --primary-hover:BRAND; --on-primary:BRAND;
-  --accent:BRAND; --on-accent:BRAND;
-  --danger:#B3261E; --on-danger:#FFF; --warning:#8A5A00; --success:#1F6F50;
   --shadow-float: 0 4px 16px rgb(0 0 0 / .12);
 }
 @media (prefers-color-scheme: dark) { :root {
-  --bg:#15171A; --surface:#1E2125; --border:#2E3238; --border-strong:#6A6F77; --hover:#262A2F;
-  --text:#FFF; --text-muted:#9C9A95;
-  --primary:BRAND; --primary-hover:BRAND; --on-primary:BRAND;
-  --accent:BRAND; --on-accent:BRAND;
-  --danger:#F28B82; --on-danger:#15171A; --warning:#E0B04A; --success:#4FB58A;
   --shadow-float: 0 4px 16px rgb(0 0 0 / .4);
 } }
 body { font: 16px/1.5 var(--font-body); background: var(--bg); color: var(--text); }
@@ -76,7 +67,7 @@ textarea:focus { padding-top: 7px; padding-bottom: 7px; }
 - Toast: one `<div role="status" aria-live="polite">` fixed bottom center, `--surface`, `--shadow-float`, radius 8.
 
 ## Check
-No `BRAND` is left. Read the DOM/accessibility tree, not screenshots. Fix every hit outside `:root`:
+The color block is in the page: `getComputedStyle(document.documentElement).getPropertyValue('--primary')` is not empty. Read the DOM/accessibility tree, not screenshots. Fix every hit outside `:root`:
 `rg -n "#[0-9a-fA-F]{3,8}\b|rgba?\(" --glob "*.{css,html}"`
 
 At 1280px, run these in the page and fix every hit. Short text broken into lines (section 4):

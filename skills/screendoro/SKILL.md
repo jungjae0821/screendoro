@@ -9,7 +9,13 @@ description: >-
 
 # screendoro
 
-Shared rules. Also read `web.md` or `flutter.md`; `mobile.md` if the screen can be narrower than 640px; `tables-forms.md` for a table or form; `glass.md` only for a small control floating over a photo, video or map.
+Shared rules for every screen. Before writing code, also read each file that applies:
+
+- Web page or component: `web.md`
+- Flutter app: `flutter.md`
+- Screen that can be narrower than 640px: `mobile.md`
+- Table or form: `tables-forms.md`
+- Small control floating over a photo, video or map: `glass.md` (no other use)
 
 Existing design system (own tokens, theme or components): keep its values and components instead of section 2 and button sizes. Everything else applies.
 
@@ -17,7 +23,7 @@ Existing design system (own tokens, theme or components): keep its values and co
 One line on what the product and screen are for; give that the most space and contrast. No hero. The line also picks the colors.
 
 ## 2. Values
-Everything here except the primary and accent is fixed. Do not invent other values.
+Everything here except the primary and accent is fixed. Do not invent other values. The colors are written only in this table; `colors.js` reads them from it, so change a color here and nowhere else.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -41,8 +47,8 @@ Everything here except the primary and accent is fixed. Do not invent other valu
 Colors:
 - Primary: the brand color if one is given. Otherwise pick one hex from the section 1 line: what the product does, for whom, how it should feel (calm money app, warm food service, sharp developer tool, playful kids app, a team's own colors). There is no default; a generic blue-violet or the `--success` green is not a product choice. Write the hex and the reason under the section 1 line.
 - Accent: only if one element per screen must stand out, at least 30° of hue from the primary.
-- From this skill's folder run `node colors.js brand <#hex>` (`--accent <#hex>` to add one) and use every value it prints. It fixes contrast, tints the neutrals toward the hue (`--plain` keeps them), and moves `--danger` or `--warning` lighter or darker when its hue is close to the primary. `--text`, `--on-danger` and `--success` never change.
-- Without Node: light primary ≥4.5:1 under white text, dark primary ≥4.5:1 under `#15171A` text; hover is it mixed 15% toward black (light) or white (dark).
+- From this skill's folder run `node colors.js brand <#hex>` with `--css` (web) or `--dart` (Flutter), plus `--accent <#hex>` if there is one, and paste the color block it prints into the project. It fixes contrast, tints the neutrals toward the hue (`--plain` keeps them), and moves `--danger` or `--warning` lighter or darker when its hue is close to the primary. `--text`, `--on-danger` and `--success` never change.
+- Without Node: write the block by hand from the table, in the form `web.md` or `flutter.md` shows; light primary ≥4.5:1 under white text, dark primary ≥4.5:1 under `#15171A` text; hover is it mixed 15% toward black (light) or white (dark).
 
 - Spacing: `4 8 12 16 24 32 48`
 - Type: `12 14 16 20 24 32` px. Body 16 (tables 14), h1 32, h2 24, h3 20, h4 16. Line height 1.5 body, 1.25 headings.
